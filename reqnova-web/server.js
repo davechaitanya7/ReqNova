@@ -1,4 +1,5 @@
 'use strict';
+require('dotenv').config();
 /**
  * ReqNova Web Server — Option A
  * Express + sql.js (pure-JS SQLite) + ws WebSocket

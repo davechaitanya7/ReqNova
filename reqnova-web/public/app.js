@@ -166,7 +166,7 @@ function updateUserBadge() {
   }
   
   if (umU) {
-    umU.style.display = (tier === 'pro' || currentUser.guest) ? 'none' : 'block';
+    umU.style.display = (tier === 'pro') ? 'none' : 'block';
   }
   
   if (umN) umN.textContent = currentUser.name;
@@ -216,12 +216,18 @@ function openUpgradeModal() {
   const btn = document.getElementById('upgrade-checkout-btn');
   if (btn) {
     btn.disabled = false;
-    btn.textContent = 'Upgrade Now →';
+    btn.textContent = (currentUser && currentUser.guest) ? 'Sign In to Upgrade' : 'Upgrade Now →';
   }
   openModal('upgrade-modal');
 }
 
 async function startProCheckout() {
+  if (currentUser && currentUser.guest) {
+    closeModal('upgrade-modal');
+    signOut();
+    toast('Please sign in or sign up to upgrade to Pro', 'info');
+    return;
+  }
   const btn = document.getElementById('upgrade-checkout-btn');
   if (btn) {
     btn.disabled = true;
