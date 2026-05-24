@@ -383,7 +383,18 @@ function saveAuthFields(t) {
   t.authData = {};
   const v = id => document.getElementById(id)?.value || '';
   if (t.authType === 'bearer') t.authData.token = v('a-token');
-  if (t.authType === 'basic' || t.authType === 'digest') { t.authData.user = v('a-user'); t.authData.pass = v('a-pass'); }
+  if (t.authType === 'basic') { t.authData.user = v('a-user'); t.authData.pass = v('a-pass'); }
+  if (t.authType === 'digest') {
+    t.authData.user = v('a-user');
+    t.authData.pass = v('a-pass');
+    t.authData.realm = v('a-realm');
+    t.authData.nonce = v('a-nonce');
+    t.authData.algorithm = v('a-algo');
+    t.authData.qop = v('a-qop');
+    t.authData.nc = v('a-nc');
+    t.authData.cnonce = v('a-cnonce');
+    t.authData.opaque = v('a-opaque');
+  }
   if (t.authType === 'apikey') { t.authData.key = v('a-key'); t.authData.val = v('a-val'); t.authData.to = v('a-to') || 'header'; }
   if (t.authType === 'oauth2') { t.authData.token = v('a-oauth'); t.authData.prefix = v('a-prefix') || 'Bearer'; }
 }
@@ -700,7 +711,39 @@ function renderAuthFields(type, data={}) {
   const fi=(id,lbl,val,t2='text',ph='')=>`<div class="auth-row"><label>${lbl}</label><input id="${id}" type="${t2}" value="${esc(val)}" placeholder="${ph}" oninput="resolveVar(this)"></div>`;
   if (type==='none')   form.innerHTML='<div class="auth-note" style="margin-top:6px">No authentication will be sent with this request.</div>';
   else if(type==='bearer') form.innerHTML=fi('a-token','Token',data.token||'','text','Enter token… e.g. {{access_token}}')+`<div class="auth-note" style="margin-top:8px">Sent as: <code>Authorization: Bearer &lt;token&gt;</code>. Use <code style="color:var(--cyan)">{{variable}}</code> to reference env/global values.</div>`;
-  else if(type==='basic' || type==='digest') form.innerHTML=fi('a-user','Username',data.user||'','text','{{username}} or literal')+fi('a-pass','Password',data.pass||'','password','{{password}} or literal');
+  else if(type==='basic') form.innerHTML=fi('a-user','Username',data.user||'','text','{{username}} or literal')+fi('a-pass','Password',data.pass||'','password','{{password}} or literal');
+  else if(type==='digest') {
+    form.innerHTML =
+      fi('a-user','Username',data.user||'','text','{{username}} or literal') +
+      fi('a-pass','Password',data.pass||'','password','{{password}} or literal') +
+      `<div class="auth-divider" style="margin: 15px 0 10px 0; border-top: 1px dashed var(--border); padding-top: 10px; font-size: 11px; font-weight: 600; color: var(--text3)">ADVANCED OPTIONS (OPTIONAL OVERRIDES)</div>` +
+      fi('a-realm','Realm',data.realm||'','text','Server Realm (default: read from server)') +
+      fi('a-nonce','Nonce',data.nonce||'','text','Server Nonce (default: read from server)') +
+      `<div class="auth-row">
+         <label>Algorithm</label>
+         <select id="a-algo" onchange="saveState()" style="background:var(--bg1);border:1px solid var(--border);color:var(--text);padding:6px;border-radius:4px;width:100%">
+           <option value=""${!data.algorithm?' selected':''}>Auto (Default: MD5)</option>
+           <option value="MD5"${data.algorithm==='MD5'?' selected':''}>MD5</option>
+           <option value="MD5-sess"${data.algorithm==='MD5-sess'?' selected':''}>MD5-sess</option>
+           <option value="SHA-256"${data.algorithm==='SHA-256'?' selected':''}>SHA-256</option>
+           <option value="SHA-256-sess"${data.algorithm==='SHA-256-sess'?' selected':''}>SHA-256-sess</option>
+           <option value="SHA-512"${data.algorithm==='SHA-512'?' selected':''}>SHA-512</option>
+           <option value="SHA-512-sess"${data.algorithm==='SHA-512-sess'?' selected':''}>SHA-512-sess</option>
+         </select>
+       </div>` +
+      `<div class="auth-row">
+         <label>qop (Quality of Protection)</label>
+         <select id="a-qop" onchange="saveState()" style="background:var(--bg1);border:1px solid var(--border);color:var(--text);padding:6px;border-radius:4px;width:100%">
+           <option value=""${!data.qop?' selected':''}>Auto (Default: auth)</option>
+           <option value="auth"${data.qop==='auth'?' selected':''}>auth</option>
+           <option value="auth-int"${data.qop==='auth-int'?' selected':''}>auth-int</option>
+           <option value="none"${data.qop==='none'?' selected':''}>none (Legacy/No qop)</option>
+         </select>
+       </div>` +
+      fi('a-nc','Nonce Count (nc)',data.nc||'','text','e.g. 00000001') +
+      fi('a-cnonce','Client Nonce (cnonce)',data.cnonce||'','text','Auto-generated if empty') +
+      fi('a-opaque','Opaque',data.opaque||'','text','Opaque value (default: read from server)');
+  }
   else if(type==='apikey') form.innerHTML=fi('a-key','Key Name',data.key||'','text','e.g. X-API-Key')+fi('a-val','Key Value',data.val||'','text','{{api_key}} or literal')+`<div class="auth-row"><label>Add to</label><select id="a-to"><option value="header"${(data.to||'header')==='header'?' selected':''}>Header</option><option value="query"${data.to==='query'?' selected':''}>Query Param</option></select></div>`;
   else if(type==='oauth2') form.innerHTML=fi('a-oauth','Access Token',data.token||'','text','{{access_token}} or literal')+fi('a-prefix','Prefix',data.prefix||'Bearer','text','Bearer');
   const sel=document.getElementById('auth-type-sel');if(sel)sel.value=type;
@@ -769,7 +812,7 @@ async function sendRequest() {
   addLog('req','→ '+t.method+'  '+url);
   const t0 = performance.now();
   try {
-    const result = await window.api.httpRequest({method:t.method,url,headers:reqH,body,timeout:appSettings.requestTimeout||0});
+    const result = await window.api.httpRequest({method:t.method,url,headers:reqH,body,timeout:appSettings.requestTimeout||0,auth:{type:t.authType,data:resolvedAuth}});
     if (reqAborted) return;
     if (!result.ok) throw new Error(result.error||'Request failed');
     const resp = {status:result.status,statusText:result.statusText,headers:result.headers,body:result.body,time:result.elapsed||Math.round(performance.now()-t0),size:result.size||result.body.length};

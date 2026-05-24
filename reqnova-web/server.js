@@ -711,47 +711,189 @@ app.post('/api/billing/checkout', requireAuth, async (req, res) => {
   }
 });
 
+// ─── DIGEST AUTH HELPERS ─────────────────────────────────────
+function getDigestChallenge(wwwAuth) {
+  if (!wwwAuth) return null;
+  if (Array.isArray(wwwAuth)) {
+    for (const header of wwwAuth) {
+      if (typeof header === 'string' && header.trim().toLowerCase().includes('digest')) {
+        return header;
+      }
+    }
+  } else if (typeof wwwAuth === 'string') {
+    const lower = wwwAuth.toLowerCase();
+    const digestIdx = lower.indexOf('digest');
+    if (digestIdx !== -1) {
+      return wwwAuth.substring(digestIdx);
+    }
+  }
+  return null;
+}
+
+function generateDigestAuth(challenge, method, uri, authData, body) {
+  const parseStr = (str) => {
+    const result = {};
+    const regex = /(\w+)\s*=\s*(?:"([^"]*)"|([^,;\s"'\(\)\[\]\{\}]+))/g;
+    let match;
+    while ((match = regex.exec(str)) !== null) {
+      const key = match[1];
+      const val = match[2] !== undefined ? match[2] : match[3];
+      result[key] = val;
+    }
+    return result;
+  };
+
+  const digestIdx = challenge.toLowerCase().indexOf('digest');
+  if (digestIdx === -1) return null;
+
+  const paramsPart = challenge.substring(digestIdx + 6).trim();
+  const parts = parseStr(paramsPart);
+
+  const data = authData || {};
+  const user = data.user || '';
+  const pass = data.pass || '';
+
+  // Use overrides if provided, otherwise fall back to server values
+  const realm = data.realm || parts.realm;
+  const nonce = data.nonce || parts.nonce;
+
+  if (!realm || !nonce) return null;
+
+  // Algorithm selection (override → server → default MD5)
+  const algo = (data.algorithm || parts.algorithm || 'MD5').toUpperCase();
+  let hashAlgo = 'md5';
+  if (algo.includes('SHA-256')) hashAlgo = 'sha256';
+  else if (algo.includes('SHA-512')) hashAlgo = 'sha512';
+
+  const nc     = data.nc || '00000001';
+  const cnonce = data.cnonce || crypto.randomBytes(8).toString('hex');
+
+  // HA1
+  let ha1;
+  const rawHa1 = `${user}:${realm}:${pass}`;
+  if (algo.endsWith('-SESS')) {
+    const ha1Prime = crypto.createHash(hashAlgo).update(rawHa1).digest('hex');
+    ha1 = crypto.createHash(hashAlgo).update(`${ha1Prime}:${nonce}:${cnonce}`).digest('hex');
+  } else {
+    ha1 = crypto.createHash(hashAlgo).update(rawHa1).digest('hex');
+  }
+
+  // QOP selection
+  let selectedQop = '';
+  if (data.qop === 'none') {
+    selectedQop = '';
+  } else if (data.qop) {
+    selectedQop = data.qop.toLowerCase();
+  } else if (parts.qop) {
+    const qops = parts.qop.split(',').map(q => q.trim().toLowerCase());
+    if (qops.includes('auth'))      selectedQop = 'auth';
+    else if (qops.includes('auth-int')) selectedQop = 'auth-int';
+  }
+
+  // HA2
+  let ha2;
+  if (selectedQop === 'auth-int') {
+    const bodyStr  = body || '';
+    const bodyHash = crypto.createHash(hashAlgo).update(bodyStr).digest('hex');
+    ha2 = crypto.createHash(hashAlgo).update(`${method}:${uri}:${bodyHash}`).digest('hex');
+  } else {
+    ha2 = crypto.createHash(hashAlgo).update(`${method}:${uri}`).digest('hex');
+  }
+
+  // Final response hash
+  let response;
+  if (selectedQop === 'auth' || selectedQop === 'auth-int') {
+    response = crypto.createHash(hashAlgo).update(`${ha1}:${nonce}:${nc}:${cnonce}:${selectedQop}:${ha2}`).digest('hex');
+  } else {
+    response = crypto.createHash(hashAlgo).update(`${ha1}:${nonce}:${ha2}`).digest('hex');
+  }
+
+  let authStr = `Digest username="${user}", realm="${realm}", nonce="${nonce}", uri="${uri}", response="${response}"`;
+  if (selectedQop) authStr += `, qop=${selectedQop}, nc=${nc}, cnonce="${cnonce}"`;
+  const opaque = data.opaque || parts.opaque;
+  if (opaque) authStr += `, opaque="${opaque}"`;
+  authStr += `, algorithm=${algo}`;
+  return authStr;
+}
+
 // ─── HTTP PROXY  (bypasses browser CORS) ─────────────────────
 app.post('/api/request', requireAuth, async (req, res) => {
   const opts = req.body;
   const t0 = Date.now();
-  try {
-    const parsedUrl = new URL(opts.url);
-    const isHttps   = parsedUrl.protocol === 'https:';
-    const lib       = isHttps ? https : http;
-    const port      = parsedUrl.port ? parseInt(parsedUrl.port) : (isHttps ? 443 : 80);
-    const reqOpts   = {
-      hostname: parsedUrl.hostname, port,
-      path: parsedUrl.pathname + parsedUrl.search,
-      method: (opts.method || 'GET').toUpperCase(),
-      headers: opts.headers || {},
-      rejectUnauthorized: false
-    };
 
-    const proxyReq = lib.request(reqOpts, proxyRes => {
-      const chunks = [];
-      proxyRes.on('data', c => chunks.push(c));
-      proxyRes.on('end', () => {
-        const body    = Buffer.concat(chunks);
-        const elapsed = Date.now() - t0;
-        const headers = {};
-        Object.entries(proxyRes.headers).forEach(([k,v]) => headers[k] = Array.isArray(v) ? v.join('; ') : v);
-        res.json({ ok: true, status: proxyRes.statusCode, statusText: proxyRes.statusMessage || '',
-          headers, body: body.toString('utf8'), elapsed, size: body.length });
-      });
-      proxyRes.on('error', e => res.json({ ok: false, error: e.message }));
+  function doProxyRequest(reqHeaders, isRetry) {
+    return new Promise((resolve, reject) => {
+      try {
+        const parsedUrl = new URL(opts.url);
+        const isHttps   = parsedUrl.protocol === 'https:';
+        const lib       = isHttps ? https : http;
+        const port      = parsedUrl.port ? parseInt(parsedUrl.port) : (isHttps ? 443 : 80);
+        const reqOpts   = {
+          hostname: parsedUrl.hostname, port,
+          path: parsedUrl.pathname + parsedUrl.search,
+          method: (opts.method || 'GET').toUpperCase(),
+          headers: reqHeaders,
+          rejectUnauthorized: false
+        };
+
+        const proxyReq = lib.request(reqOpts, proxyRes => {
+          const chunks = [];
+          proxyRes.on('data', c => chunks.push(c));
+          proxyRes.on('end', () => {
+            const body    = Buffer.concat(chunks);
+            const elapsed = Date.now() - t0;
+            const headers = {};
+            Object.entries(proxyRes.headers).forEach(([k, v]) => headers[k] = Array.isArray(v) ? v.join('; ') : v);
+            resolve({ statusCode: proxyRes.statusCode, statusMessage: proxyRes.statusMessage || '', headers, body, elapsed });
+          });
+          proxyRes.on('error', e => reject(e));
+        });
+        proxyReq.on('error', e => reject(e));
+
+        if (opts.timeout > 0) {
+          proxyReq.setTimeout(opts.timeout, () => {
+            proxyReq.destroy();
+            reject(new Error(`Request timed out after ${(opts.timeout/1000).toFixed(1)}s`));
+          });
+        }
+
+        if (opts.body) proxyReq.write(opts.body);
+        proxyReq.end();
+      } catch(e) { reject(e); }
     });
-    proxyReq.on('error', e => res.json({ ok: false, error: e.message }));
+  }
 
-    if (opts.timeout > 0) {
-      proxyReq.setTimeout(opts.timeout, () => {
-        proxyReq.destroy();
-        res.json({ ok: false, error: `Request timed out after ${(opts.timeout/1000).toFixed(1)}s` });
-      });
+  try {
+    const parsedUrl   = new URL(opts.url);
+    const reqPath     = parsedUrl.pathname + parsedUrl.search;
+    const reqMethod   = (opts.method || 'GET').toUpperCase();
+    const initHeaders = Object.assign({}, opts.headers || {});
+
+    // ── Phase 1: initial request ──────────────────────────────
+    const phase1 = await doProxyRequest(initHeaders, false);
+
+    // ── Digest Auth challenge-response ───────────────────────
+    const isDigest = opts.auth && opts.auth.type === 'digest';
+    if (phase1.statusCode === 401 && isDigest && !initHeaders['Authorization']) {
+      const challenge = getDigestChallenge(phase1.headers['www-authenticate']);
+      if (challenge) {
+        const authHeader = generateDigestAuth(challenge, reqMethod, reqPath, opts.auth.data, opts.body);
+        if (authHeader) {
+          // ── Phase 2: retry with Digest Authorization ─────────
+          const retryHeaders = Object.assign({}, initHeaders, { 'Authorization': authHeader });
+          const phase2 = await doProxyRequest(retryHeaders, true);
+          const bodyStr = phase2.body.toString('utf8');
+          return res.json({ ok: true, status: phase2.statusCode, statusText: phase2.statusMessage,
+            headers: phase2.headers, body: bodyStr, elapsed: phase2.elapsed, size: phase2.body.length });
+        }
+      }
     }
 
-    if (opts.body) proxyReq.write(opts.body);
-    proxyReq.end();
+    // ── Return phase 1 result as-is (non-digest or no challenge) ─
+    const bodyStr = phase1.body.toString('utf8');
+    res.json({ ok: true, status: phase1.statusCode, statusText: phase1.statusMessage,
+      headers: phase1.headers, body: bodyStr, elapsed: phase1.elapsed, size: phase1.body.length });
+
   } catch(e) {
     res.json({ ok: false, error: e.message });
   }
