@@ -1,0 +1,24 @@
+{
+  "name": "reqnova-web",
+  "version": "1.7.1",
+  "description": "ReqNova Web Server — Multi-user API client with SQLite3 + WebSocket real-time sync",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["reqnova", "api-client", "rest", "websocket"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "nodemailer": "^6.9.9",
+    "pg": "^8.11.3",
+    "sql.js": "^1.10.2",
+    "stripe": "^14.19.0",
+    "uuid": "^9.0.0",
+    "ws": "^8.14.2"
+  }
+}

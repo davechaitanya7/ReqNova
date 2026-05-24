@@ -1,0 +1,110 @@
+{
+  "name": "reqnova",
+  "version": "1.7.1",
+  "description": "ReqNova — Free Open-Source Desktop API Client. No subscription, no tracking.",
+  "main": "src/main/main.js",
+  "author": "ReqNova Contributors",
+  "license": "MIT",
+  "homepage": "https://github.com/reqnova/reqnova",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/reqnova/reqnova.git"
+  },
+  "keywords": [
+    "api-client",
+    "rest",
+    "websocket",
+    "postman-alternative",
+    "http",
+    "developer-tools",
+    "open-source"
+  ],
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --x64",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux"
+  },
+  "build": {
+    "appId": "io.reqnova.desktop",
+    "productName": "ReqNova",
+    "copyright": "Copyright © 2025 ReqNova Contributors — MIT License",
+    "afterPack": "scripts/afterPack.js",
+    "directories": {
+      "output": "dist",
+      "buildResources": "src/assets"
+    },
+    "files": [
+      "src/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "src/assets/icon.ico",
+      "requestedExecutionLevel": "asInvoker",
+      "signAndEditExecutable": false,
+      "sign": null
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "src/assets/icon.png",
+      "category": "public.app-category.developer-tools",
+      "identity": null
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "src/assets/icon.png",
+      "category": "Development"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ReqNova",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    },
+    "portable": {
+      "artifactName": "ReqNova-Portable-${version}.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^24.13.3",
+    "rcedit": "^4.0.1"
+  },
+  "dependencies": {
+    "ws": "^8.16.0"
+  }
+}

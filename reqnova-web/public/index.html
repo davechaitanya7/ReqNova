@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- CSP relaxed for web browser -->
+<title>ReqNova</title>
+<link rel="stylesheet" href="style.css"><meta name="description" content="ReqNova - Free Open-Source API Client Web App"><meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+
+<div class="app-root" id="app-root">
+
+  <!-- LOGIN SCREEN -->
+  <div class="login-screen" id="login-screen" style="display:none">
+    <div class="login-card">
+      <div class="login-logo">🌊</div>
+      <div class="login-brand">ReqNova</div>
+      <div class="login-sub">Free &amp; Open-Source API Client</div>
+      <div class="login-tabs">
+        <button class="login-tab active" id="lt-signin" onclick="switchLoginTab('signin')">Sign In</button>
+        <button class="login-tab" id="lt-signup" onclick="switchLoginTab('signup')">Sign Up</button>
+      </div>
+      <div id="lf-signin">
+        <div class="login-field"><label>Email</label><input type="email" id="li-email" placeholder="you@example.com" autocomplete="email"></div>
+        <div class="login-field"><label>Password</label><input type="password" id="li-pass" placeholder="Password" autocomplete="current-password"></div>
+        <div class="login-err" id="li-err"></div>
+        <button class="login-btn" onclick="doSignIn()">Sign In</button>
+        <button class="login-skip" onclick="skipLogin()">Continue without account →</button>
+      </div>
+      <div id="lf-signup" style="display:none">
+        <div class="login-field"><label>Full Name</label><input type="text" id="su-name" placeholder="Jane Smith"></div>
+        <div class="login-field"><label>Email</label><input type="email" id="su-email" placeholder="you@example.com"></div>
+        <div class="login-field"><label>Password</label><input type="password" id="su-pass" placeholder="Min. 8 characters"></div>
+        <div class="login-err" id="su-err"></div>
+        <button class="login-btn" onclick="doSignUp()">Create Account</button>
+        <button class="login-skip" onclick="skipLogin()">Continue without account →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div class="main-app" id="main-app" style="display:none">
+
+    <!-- TOP NAV -->
+    <div class="top-nav">
+      <div class="top-nav-left">
+        <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
+        <span class="top-logo">🌊 <span class="top-logo-name">ReqNova</span></span>
+      </div>
+      <div class="top-nav-center">
+        <div class="global-search-wrap">
+          <input class="global-search" id="global-search" placeholder="🔍  Search (Ctrl+K)"
+            oninput="globalSearch(this.value)" onkeydown="if(event.key==='Escape')this.blur()">
+        </div>
+      </div>
+      <div class="top-nav-actions">
+        <div class="top-env-wrap" title="Active Environment">
+          <span class="top-env-dot" id="top-env-dot"></span>
+          <select id="top-env-select" onchange="switchEnvironment(this.value)" class="top-env-sel">
+            <option value="">No Environment</option>
+          </select>
+        </div>
+        <button class="top-icon-btn" onclick="openRunnerModal()" title="Collection Runner (run all requests)">▶ Runner</button>
+        <button class="top-icon-btn" onclick="openSettingsModal()" title="Settings">⚙</button>
+        <button class="top-icon-btn" onclick="openShortcutsModal()" title="Keyboard Shortcuts (?)">?</button>
+      </div>
+      <div class="top-nav-right">
+        <div class="user-badge" id="user-badge" onclick="toggleUserMenu()">
+          <div class="user-avatar" id="user-avatar">?</div>
+          <span class="user-name" id="user-name-badge">Guest</span>
+          <span class="plan-badge free" id="user-plan-badge">Free</span>
+          <span style="font-size:10px;color:var(--text3)">▾</span>
+        </div>
+        <div class="user-menu hidden" id="user-menu">
+          <div class="user-menu-info">
+            <div class="user-menu-name" id="um-name">Guest</div>
+            <div class="user-menu-email" id="um-email">Not signed in</div>
+          </div>
+          <div class="user-menu-sep"></div>
+          <button class="user-menu-item" onclick="openProfileModal()">👤 Profile</button>
+          <button class="user-menu-item" id="um-upgrade-btn" onclick="openUpgradeModal()" style="color:var(--yellow);font-weight:600">⚡ Upgrade to Pro</button>
+          <button class="user-menu-item" onclick="openFeedbackModal()">💬 Send Feedback</button>
+          <button class="user-menu-item" onclick="exportAllData()">📦 Export All Data</button>
+          <button class="user-menu-item" onclick="importAllData()">📥 Import Data</button>
+          <div class="user-menu-sep"></div>
+          <button class="user-menu-item danger" onclick="signOut()">⎋ Sign Out</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WORKSPACE ROW -->
+    <div class="workspace-row">
+
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-resize-handle" id="sidebar-resize" onmousedown="startSidebarResize(event)"></div>
+
+        <div class="sidebar-tabs">
+          <button class="stab active" id="stab-collections" onclick="switchSidebarTab('collections')">Collections</button>
+          <button class="stab" id="stab-environments" onclick="switchSidebarTab('environments')">Environments</button>
+          <button class="stab" id="stab-history" onclick="switchSidebarTab('history')">History</button>
+        </div>
+
+        <!-- COLLECTIONS TAB -->
+        <div class="stab-content" id="stabcontent-collections">
+          <div class="sidebar-actions-row">
+            <button class="new-col-btn" onclick="newCollection()">＋ New</button>
+            <button class="import-btn" onclick="importCollectionDialog()" title="Import Postman / ReqNova JSON">⇑ Import</button>
+            <button class="import-btn" onclick="pasteCurlDialog()" title="Import cURL command as a new request">⊂ cURL</button>
+            <div class="col-search-wrap">
+              <input class="col-search" id="col-search" placeholder="Filter…" oninput="filterCollections(this.value)">
+            </div>
+          </div>
+          <div class="collections-tree" id="collections-tree"></div>
+        </div>
+
+        <!-- ENVIRONMENTS TAB -->
+        <div class="stab-content hidden" id="stabcontent-environments">
+          <div class="sidebar-actions-row">
+            <button class="new-col-btn" onclick="createEnvironment()">＋ Add Env</button>
+            <button class="import-btn" onclick="importEnvFile()">⇑ Import</button>
+          </div>
+          <div class="active-env-row">
+            <span style="font-size:11px;color:var(--text3)">Active:</span>
+            <select id="env-select" onchange="switchEnvironment(this.value)" class="env-select-inline">
+              <option value="">No Environment</option>
+            </select>
+          </div>
+          <div id="env-sidebar-list"></div>
+          <div class="env-sidebar-footer">
+            <button class="btn-ghost" onclick="openGlobalsEditor()" style="font-size:11px;width:100%;text-align:left;padding:6px 10px">🌐 Global Variables</button>
+          </div>
+        </div>
+
+        <!-- HISTORY TAB -->
+        <div class="stab-content hidden" id="stabcontent-history">
+          <div class="sidebar-actions-row" style="justify-content:space-between">
+            <span style="font-size:11px;color:var(--text3);padding:2px">Recent Requests</span>
+            <button class="btn-ghost" onclick="clearHistory()" style="font-size:11px">Clear</button>
+          </div>
+          <div id="history-items"></div>
+        </div>
+
+      </aside>
+
+      <!-- EDITOR AREA -->
+      <div class="editor-area">
+        <div class="tabs-strip">
+          <div class="tabs-scroll" id="tabs-scroll"></div>
+          <button class="new-tab-btn" onclick="newTab()" title="New Tab (Ctrl+T)">+</button>
+        </div>
+        <div class="tab-content" id="tab-content"></div>
+      </div>
+
+    </div><!-- /workspace-row -->
+  </div><!-- /main-app -->
+</div><!-- /app-root -->
+
+<!-- ═══════════════════ MODALS ═══════════════════ -->
+
+<!-- SAVE REQUEST MODAL -->
+<div class="modal-bg" id="save-modal" style="display:none" onclick="if(event.target===this)closeModal('save-modal')">
+  <div class="modal" style="width:480px">
+    <div class="modal-hdr"><span>Save Request</span><button class="modal-x" onclick="closeModal('save-modal')">✕</button></div>
+    <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div class="fg"><label class="fl">Request Name *</label><input class="fi" id="save-name" placeholder="My Request"></div>
+      <div class="fg"><label class="fl">Description</label><textarea class="fi" id="save-desc" rows="2" placeholder="Optional description…"></textarea></div>
+      <div class="fg">
+        <label class="fl">Save to Collection *</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select class="fs" id="save-col" style="flex:1"></select>
+          <button class="icon-btn" onclick="promptNewColInModal()" title="New collection">＋</button>
+        </div>
+        <div class="fg" style="margin-top:8px">
+          <label class="fl">Folder (optional)</label>
+          <select class="fs" id="save-folder"><option value="">— Root of collection —</option></select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-sec" onclick="closeModal('save-modal')">Cancel</button>
+        <button class="btn-pri" onclick="confirmSave()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ENV EDITOR MODAL -->
+<div class="modal-bg" id="env-modal" style="display:none" onclick="if(event.target===this)closeModal('env-modal')">
+  <div class="modal env-modal-wide">
+    <div class="modal-hdr">
+      <span>Environments</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="icon-btn" onclick="importEnvFile()">⇑ Import</button>
+        <button class="modal-x" onclick="closeModal('env-modal')">✕</button>
+      </div>
+    </div>
+    <div class="env-manager-layout">
+      <div class="env-sidebar-panel">
+        <button class="env-add-btn" onclick="createEnvironment()">＋ Add Environment</button>
+        <div id="env-modal-list"></div>
+        <div class="env-sidebar-footer"><button class="btn-ghost" onclick="openGlobalsEditor()" style="font-size:11px;width:100%">🌐 Globals</button></div>
+      </div>
+      <div class="env-editor" id="env-editor">
+        <div class="env-editor-empty" id="env-editor-empty"><div style="font-size:36px;opacity:.15">🌍</div><div style="color:var(--text3);font-size:13px;margin-top:8px">Select or create an environment</div></div>
+        <div id="env-editor-content" class="env-content-panel" style="display:none">
+          <div class="env-editor-header">
+            <input class="env-name-inp" id="env-name-inp" placeholder="Environment name" oninput="markEnvDirty()">
+            <div style="display:flex;gap:6px;align-items:center">
+              <span class="env-dirty-badge hidden" id="env-dirty-badge">Unsaved</span>
+              <button class="icon-btn" onclick="duplicateEnv()" title="Duplicate">⎘ Duplicate</button>
+              <button class="icon-btn" onclick="exportEnvFile()" title="Export">⬇ Export</button>
+              <button class="btn-danger-outline" onclick="deleteEnvConfirm()">🗑 Delete</button>
+            </div>
+          </div>
+          <div class="env-vars-wrap">
+            <table class="env-tbl">
+              <thead><tr>
+                <th style="width:32px"></th>
+                <th>Variable</th>
+                <th>Initial Value <span class="th-hint">shared</span></th>
+                <th>Current Value <span class="th-hint">local only</span></th>
+                <th style="width:32px"></th>
+              </tr></thead>
+              <tbody id="env-vars-tbody"></tbody>
+            </table>
+            <button class="add-row" onclick="addEnvVar()" style="margin:10px 0">+ Add Variable</button>
+          </div>
+          <div class="env-editor-footer">
+            <div style="font-size:11px;color:var(--text3)">Use <code style="background:var(--bg4);padding:1px 5px;border-radius:3px;font-family:var(--mono);color:var(--cyan)">{{variableName}}</code> in URLs, headers, body.</div>
+            <div style="display:flex;gap:8px"><button class="btn-sec" onclick="resetEnvChanges()">Reset</button><button class="btn-pri" onclick="saveEnv()">Save</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GLOBALS MODAL -->
+<div class="modal-bg" id="globals-modal" style="display:none" onclick="if(event.target===this)closeModal('globals-modal')">
+  <div class="modal env-modal-wide" style="max-height:70vh">
+    <div class="modal-hdr"><span>🌐 Global Variables</span><button class="modal-x" onclick="closeModal('globals-modal')">✕</button></div>
+    <div style="padding:16px;display:flex;flex-direction:column;gap:10px;flex:1;overflow:hidden">
+      <div style="font-size:12px;color:var(--text2)">Available in all requests. Overridden by active environment variables.</div>
+      <div style="flex:1;overflow-y:auto">
+        <table class="env-tbl" style="width:100%"><thead><tr><th style="width:32px"></th><th>Variable</th><th>Initial Value</th><th>Current Value</th><th style="width:32px"></th></tr></thead>
+        <tbody id="globals-tbody"></tbody></table>
+        <button class="add-row" onclick="addGlobalVar()" style="margin-top:10px">+ Add Variable</button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:8px;border-top:1px solid var(--border)">
+        <button class="btn-sec" onclick="closeModal('globals-modal')">Cancel</button>
+        <button class="btn-pri" onclick="saveGlobals()">Save Globals</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEW COLLECTION MODAL -->
+<div class="modal-bg" id="new-col-modal" style="display:none" onclick="if(event.target===this)closeModal('new-col-modal')">
+  <div class="modal" style="width:400px">
+    <div class="modal-hdr"><span>📁 New Collection</span><button class="modal-x" onclick="closeModal('new-col-modal')">✕</button></div>
+    <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div class="fg"><label class="fl">Collection Name *</label><input class="fi" id="new-col-name-inp" placeholder="My Collection" onkeydown="if(event.key==='Enter')confirmNewCollection()"></div>
+      <div class="modal-footer"><button class="btn-sec" onclick="closeModal('new-col-modal')">Cancel</button><button class="btn-pri" onclick="confirmNewCollection()">Create Collection</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- NEW ENVIRONMENT MODAL -->
+<div class="modal-bg" id="new-env-modal" style="display:none" onclick="if(event.target===this)closeModal('new-env-modal')">
+  <div class="modal" style="width:400px">
+    <div class="modal-hdr"><span>🌍 New Environment</span><button class="modal-x" onclick="closeModal('new-env-modal')">✕</button></div>
+    <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div class="fg"><label class="fl">Environment Name *</label><input class="fi" id="new-env-name-inp" placeholder="Development" onkeydown="if(event.key==='Enter')confirmNewEnv()"></div>
+      <div class="modal-footer"><button class="btn-sec" onclick="closeModal('new-env-modal')">Cancel</button><button class="btn-pri" onclick="confirmNewEnv()">Create Environment</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- RENAME COLLECTION MODAL -->
+<div class="modal-bg" id="rename-col-modal" style="display:none" onclick="if(event.target===this)closeModal('rename-col-modal')">
+  <div class="modal" style="width:380px">
+    <div class="modal-hdr"><span>Rename Collection</span><button class="modal-x" onclick="closeModal('rename-col-modal')">✕</button></div>
+    <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div class="fg"><label class="fl">Collection Name</label><input class="fi" id="rename-col-inp" placeholder="Collection name"></div>
+      <input type="hidden" id="rename-col-id">
+      <div class="modal-footer"><button class="btn-sec" onclick="closeModal('rename-col-modal')">Cancel</button><button class="btn-pri" onclick="confirmRenameCol()">Rename</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD FOLDER MODAL -->
+<div class="modal-bg" id="add-folder-modal" style="display:none" onclick="if(event.target===this)closeModal('add-folder-modal')">
+  <div class="modal" style="width:380px">
+    <div class="modal-hdr"><span>Add Folder</span><button class="modal-x" onclick="closeModal('add-folder-modal')">✕</button></div>
+    <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div class="fg"><label class="fl">Folder Name</label><input class="fi" id="folder-name-inp" placeholder="Folder name"></div>
+      <input type="hidden" id="folder-parent-col-id">
+      <div class="modal-footer"><button class="btn-sec" onclick="closeModal('add-folder-modal')">Cancel</button><button class="btn-pri" onclick="confirmAddFolder()">Create Folder</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-bg" id="profile-modal" style="display:none" onclick="if(event.target===this)closeModal('profile-modal')">
+  <div class="modal" style="width:420px">
+    <div class="modal-hdr"><span>Profile</span><button class="modal-x" onclick="closeModal('profile-modal')">✕</button></div>
+    <div class="modal-body" style="padding:24px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:8px">
+        <div class="profile-avatar" id="profile-avatar-big">?</div>
+        <div><div id="profile-display-name" style="font-size:16px;font-weight:600"></div><div id="profile-email-disp" style="font-size:12px;color:var(--text2)"></div></div>
+      </div>
+      <div class="fg"><label class="fl">Display Name</label><input class="fi" id="prf-name" placeholder="Your name"></div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" id="prf-email" placeholder="you@example.com"></div>
+      <div class="fg"><label class="fl">New Password (leave blank to keep current)</label><input class="fi" type="password" id="prf-pass" placeholder="New password"></div>
+      <div class="login-err" id="prf-err"></div>
+      <div class="modal-footer"><button class="btn-sec" onclick="closeModal('profile-modal')">Cancel</button><button class="btn-pri" onclick="saveProfile()">Save Changes</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- FEEDBACK MODAL -->
+<div class="modal-bg" id="feedback-modal" style="display:none" onclick="if(event.target===this)closeModal('feedback-modal')">
+  <div class="modal" style="width:450px">
+    <div class="modal-hdr"><span>💬 Send Feedback</span><button class="modal-x" onclick="closeModal('feedback-modal')">✕</button></div>
+    <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div style="font-size:12px;color:var(--text2)">We would love to hear your thoughts, bugs, or feature suggestions!</div>
+      <div class="fg">
+        <label class="fl">Category</label>
+        <select class="fs" id="fb-category" style="width:100%">
+          <option value="Bug Report">Bug Report</option>
+          <option value="Feature Request">Feature Request</option>
+          <option value="General Support">General Support</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Your Name (Optional)</label><input class="fi" id="fb-name" placeholder="John Doe"></div>
+      <div class="fg"><label class="fl">Your Email (Optional, for replies)</label><input class="fi" id="fb-email" placeholder="you@example.com"></div>
+      <div class="fg"><label class="fl">Message *</label><textarea class="fi" id="fb-message" rows="4" placeholder="Describe your feedback here..." required></textarea></div>
+      <div class="login-err" id="fb-err"></div>
+      <div class="modal-footer">
+        <button class="btn-sec" onclick="closeModal('feedback-modal')">Cancel</button>
+        <button class="btn-pri" onclick="submitFeedbackForm()">Submit Feedback</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UPGRADE PRO MODAL -->
+<div class="modal-bg" id="upgrade-modal" style="display:none" onclick="if(event.target===this)closeModal('upgrade-modal')">
+  <div class="modal" style="width:480px">
+    <div class="modal-hdr"><span>🌊 Upgrade to ReqNova Pro</span><button class="modal-x" onclick="closeModal('upgrade-modal')">✕</button></div>
+    <div class="modal-body" style="padding:24px;display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center">
+      <div style="font-size:40px">🚀</div>
+      <div>
+        <h2 style="margin:0 0 8px 0;font-size:20px;font-weight:600;color:var(--text)">Unlock ReqNova Pro</h2>
+        <p style="margin:0;font-size:13px;color:var(--text2)">Take your API testing pipeline to the next level with real-time cloud synchronization.</p>
+      </div>
+      <div style="background:var(--bg4);border:1px solid var(--border);border-radius:8px;padding:14px;width:100%;text-align:left;display:flex;flex-direction:column;gap:8px;font-size:12px">
+        <div style="display:flex;align-items:center;gap:8px"><span>✅</span> <strong>Unlimited collections &amp; environments</strong> (Free tier is limited to 3)</div>
+        <div style="display:flex;align-items:center;gap:8px"><span>✅</span> <strong>Real-time cross-device workspace sync</strong></div>
+        <div style="display:flex;align-items:center;gap:8px"><span>✅</span> <strong>Shared team environments &amp; variables</strong></div>
+        <div style="display:flex;align-items:center;gap:8px"><span>✅</span> <strong>Premium priority support</strong></div>
+      </div>
+      <div style="margin:8px 0">
+        <span style="font-size:28px;font-weight:700;color:var(--text)">$9</span>
+        <span style="font-size:14px;color:var(--text3)">/ month</span>
+      </div>
+      <button class="btn-pri" id="upgrade-checkout-btn" onclick="startProCheckout()" style="width:100%;padding:10px;font-size:14px">Upgrade Now →</button>
+      <div style="font-size:11px;color:var(--text3)">Secure billing powered by Stripe. Cancel anytime.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CURL IMPORT MODAL -->
+<div class="modal-bg" id="curl-modal" style="display:none" onclick="if(event.target===this)closeModal('curl-modal')">
+  <div class="modal" style="width:640px">
+    <div class="modal-hdr"><span>⊂ Import from cURL</span><button class="modal-x" onclick="closeModal('curl-modal')">✕</button></div>
+    <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div style="font-size:12px;color:var(--text2)">Paste a cURL command and it will be parsed into a new request tab.</div>
+      <textarea class="fi code-ta" id="curl-input" rows="7" placeholder="curl 'https://api.example.com/users' \&#10;  -X POST \&#10;  -H 'Content-Type: application/json' \&#10;  -H 'Authorization: Bearer token' \&#10;  -d '{&quot;name&quot;:&quot;John&quot;}'" style="font-size:12px;font-family:var(--mono);resize:vertical;background:var(--bg0)"></textarea>
+      <div class="login-err" id="curl-err"></div>
+      <div class="modal-footer">
+        <button class="btn-sec" onclick="closeModal('curl-modal')">Cancel</button>
+        <button class="btn-pri" onclick="confirmPasteCurl()">Import as New Tab</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-bg" id="settings-modal" style="display:none" onclick="if(event.target===this)closeModal('settings-modal')">
+  <div class="modal" style="width:460px">
+    <div class="modal-hdr"><span>⚙ Settings</span><button class="modal-x" onclick="closeModal('settings-modal')">✕</button></div>
+    <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:18px">
+      <div class="settings-group">
+        <div class="settings-group-title">Request</div>
+        <div class="settings-row">
+          <label class="settings-lbl">Follow Redirects</label>
+          <label class="toggle-switch"><input type="checkbox" id="st-redirects"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="settings-row">
+          <label class="settings-lbl">Verify SSL Certificates</label>
+          <label class="toggle-switch"><input type="checkbox" id="st-ssl"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="settings-row">
+          <label class="settings-lbl">Request Timeout (ms) <span style="font-size:10px;color:var(--text3)">0 = no timeout</span></label>
+          <input class="fi" id="st-timeout" type="number" min="0" max="300000" step="1000" style="width:110px;padding:5px 8px" placeholder="30000">
+        </div>
+      </div>
+      <div class="settings-group">
+        <div class="settings-group-title">Console</div>
+        <div class="settings-row">
+          <label class="settings-lbl">Max Log Entries</label>
+          <input class="fi" id="st-maxlogs" type="number" min="100" max="10000" step="100" style="width:100px;padding:5px 8px">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-sec" onclick="closeModal('settings-modal')">Cancel</button>
+        <button class="btn-pri" onclick="saveSettings()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COLLECTION RUNNER MODAL -->
+<div class="modal-bg" id="runner-modal" style="display:none" onclick="if(event.target===this)closeModal('runner-modal')">
+  <div class="modal" style="width:700px;max-height:88vh">
+    <div class="modal-hdr"><span>▶ Collection Runner</span><button class="modal-x" onclick="closeModal('runner-modal')">✕</button></div>
+    <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px;overflow-y:auto">
+      <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+        <div class="fg" style="flex:1;min-width:160px">
+          <label class="fl">Collection</label>
+          <select class="fs" id="runner-col-sel" onchange="loadRunnerRequests()" style="width:100%"></select>
+        </div>
+        <div class="fg" style="width:90px">
+          <label class="fl">Iterations</label>
+          <input class="fi" id="runner-iterations" type="number" value="1" min="1" step="1" style="padding:7px 9px" title="Number of times to run the full collection">
+        </div>
+        <div class="fg" style="width:90px">
+          <label class="fl">Delay (ms)</label>
+          <input class="fi" id="runner-delay" type="number" value="0" min="0" step="100" style="padding:7px 9px">
+        </div>
+        <div class="fg">
+          <label class="fl">Stop on Error</label>
+          <label class="toggle-switch" style="margin-top:8px"><input type="checkbox" id="runner-stop-err"><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+      <div id="runner-req-list" style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;background:var(--bg0)"></div>
+      <div id="runner-results" style="display:none">
+        <div class="runner-results-hdr">
+          <span id="runner-summary"></span>
+          <button class="btn-ghost" onclick="clearRunnerResults()" style="font-size:11px">Clear</button>
+        </div>
+        <div id="runner-results-list" style="max-height:240px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;background:var(--bg0)"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-sec" onclick="closeModal('runner-modal')">Close</button>
+        <button class="btn-pri" id="runner-run-btn" onclick="runCollection()">▶ Run</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KEYBOARD SHORTCUTS MODAL -->
+<div class="modal-bg" id="shortcuts-modal" style="display:none" onclick="if(event.target===this)closeModal('shortcuts-modal')">
+  <div class="modal" style="width:520px">
+    <div class="modal-hdr"><span>⌨ Keyboard Shortcuts</span><button class="modal-x" onclick="closeModal('shortcuts-modal')">✕</button></div>
+    <div class="modal-body" style="padding:20px;overflow-y:auto;max-height:70vh">
+      <div class="shortcuts-grid">
+        <div class="shortcut-section">Request</div>
+        <div class="sc-row"><kbd>Ctrl+Enter</kbd><span>Send Request</span></div>
+        <div class="sc-row"><kbd>Ctrl+S</kbd><span>Save Request</span></div>
+        <div class="sc-row"><kbd>Ctrl+T</kbd><span>New Tab</span></div>
+        <div class="sc-row"><kbd>Ctrl+W</kbd><span>Close Tab</span></div>
+        <div class="sc-row"><kbd>Ctrl+D</kbd><span>Duplicate Tab</span></div>
+        <div class="sc-row"><kbd>Escape</kbd><span>Cancel Request</span></div>
+        <div class="shortcut-section">Navigation</div>
+        <div class="sc-row"><kbd>Ctrl+K</kbd><span>Focus Search</span></div>
+        <div class="sc-row"><kbd>Ctrl+\</kbd><span>Toggle Sidebar</span></div>
+        <div class="sc-row"><kbd>?</kbd><span>Show Shortcuts</span></div>
+        <div class="sc-row"><kbd>F12</kbd><span>Toggle DevTools</span></div>
+        <div class="shortcut-section">Response</div>
+        <div class="sc-row"><kbd>Ctrl+Shift+C</kbd><span>Copy Response</span></div>
+        <div class="sc-row"><kbd>Ctrl+Shift+S</kbd><span>Save Response to File</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div class="ctx-menu hidden" id="ctx-menu"></div>
+
+<div id="toasts"></div>
+<script src="web-api.js"></script><script src="app.js"></script>
+</body>
+</html>
+
