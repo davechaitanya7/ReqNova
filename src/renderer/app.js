@@ -503,6 +503,7 @@ function requestViewHtml(t) {
             ${['json','text','xml','html'].map(f=>`<option value="${f}"${t.rawFmt===f?' selected':''}>${f.toUpperCase()}</option>`).join('')}
           </select>
           <button class="btn-ghost" id="beautify-btn" onclick="beautify()" style="font-size:11px;display:${t.bodyType==='raw'?'':'none'}">✦ Beautify</button>
+          <button class="btn-ghost" id="req-search-btn" onclick="toggleReqSearch()" style="font-size:11px;display:${(t.bodyType==='raw'||t.bodyType==='GraphQL')?'':'none'}">🔍 Search</button>
         </div>
         <div class="body-editor" id="body-editor">
           <div class="body-ph" id="body-none" style="${t.bodyType!=='none'?'display:none':''}">This request has no body</div>
@@ -1893,6 +1894,7 @@ function wsViewHtml(t) {
           </div>
           <div class="ws-msg-footer">
             <span style="font-size:11px;color:var(--text3);margin-right:auto">Press Ctrl+Enter to send message</span>
+            <button class="btn-ghost" onclick="toggleReqSearch()" style="font-size:11px;margin-right:10px">🔍 Search</button>
             <button class="btn-pri" id="ws-send-btn" onclick="wsSend()" ${wsConnected[t.id]?'':'disabled'}>▶ Send Message</button>
           </div>
         </div>
@@ -2361,16 +2363,16 @@ function openSettingsModal() {
   document.getElementById('st-ssl').checked        = appSettings.sslVerify;
   document.getElementById('st-maxlogs').value      = appSettings.maxLogs;
   const te = appSettings.timeoutEnabled ?? true;
-  document.getElementById('st-timeout-enabled').checked = te;
+  // document.getElementById('st-timeout-enabled').checked = te;
   document.getElementById('st-timeout').value      = appSettings.requestTimeout ?? 30000;
-  document.getElementById('st-timeout').disabled   = !te;
+  // document.getElementById('st-timeout').disabled   = !te;
   openModal('settings-modal');
 }
 function saveSettings() {
   appSettings.followRedirects  = document.getElementById('st-redirects').checked;
   appSettings.sslVerify        = document.getElementById('st-ssl').checked;
   appSettings.maxLogs          = parseInt(document.getElementById('st-maxlogs').value) || 5000;
-  appSettings.timeoutEnabled   = document.getElementById('st-timeout-enabled').checked;
+  appSettings.timeoutEnabled   = true;
   appSettings.requestTimeout   = parseInt(document.getElementById('st-timeout').value) || 30000;
   window.api.storeSet('appsettings', appSettings);
   closeModal('settings-modal');
@@ -2584,6 +2586,44 @@ function startSidebarResize(e) {
   document.addEventListener('mousemove', move);
   document.addEventListener('mouseup', up);
   e.preventDefault();
+}
+
+
+// ─── REQUEST SEARCH ─────────────────────────────────────────
+function toggleReqSearch() {
+  const isWs = document.getElementById('ws-inp') !== null;
+  let ta = null;
+  if (isWs) {
+    ta = document.getElementById('ws-inp');
+  } else {
+    const rawBody = document.getElementById('raw-body');
+    const gqlBody = document.getElementById('gql-query');
+    if (rawBody && !rawBody.classList.contains('hidden')) {
+      ta = rawBody;
+    } else if (gqlBody && gqlBody.offsetWidth > 0) {
+      ta = gqlBody;
+    }
+  }
+  
+  if (!ta) return;
+  const query = prompt('Enter text to search in Request/Message:');
+  if (!query) return;
+  
+  const text = ta.value;
+  let idx = text.indexOf(query, ta.selectionEnd);
+  if (idx === -1) {
+    idx = text.indexOf(query); // loop back
+  }
+  
+  if (idx !== -1) {
+    ta.focus();
+    ta.setSelectionRange(idx, idx + query.length);
+    // Scroll to position
+    const lines = text.substr(0, idx).split('\n').length;
+    ta.scrollTop = Math.max(0, (lines - 1) * 15 - 30);
+  } else {
+    toast('No matches found in request body.', 'info');
+  }
 }
 
 // ─── RESPONSE SEARCH ──────────────────────────────────────
