@@ -63,6 +63,7 @@
         <button class="top-icon-btn" onclick="openRunnerModal()" title="Collection Runner (run all requests)">▶ Runner</button>
         <button class="top-icon-btn" onclick="openSettingsModal()" title="Settings">⚙</button>
         <button class="top-icon-btn" onclick="openShortcutsModal()" title="Keyboard Shortcuts (?)">?</button>
+        <button class="top-icon-btn" onclick="toggleAiPanel()" title="AI Assistant — No API key needed" id="ai-nav-btn" style="background:linear-gradient(135deg,rgba(99,102,241,.2),rgba(139,92,246,.15));border-color:rgba(99,102,241,.4);color:#818cf8;font-weight:700">✦ AI</button>
       </div>
       <div class="top-nav-right">
         <div class="user-badge" id="user-badge" onclick="toggleUserMenu()">
@@ -489,6 +490,75 @@
 
 <!-- CONTEXT MENU -->
 <div class="ctx-menu hidden" id="ctx-menu"></div>
+
+<!-- ═══════════════════ AI ASSISTANT PANEL ═══════════════════ -->
+<!-- Zero API key required — powered by built-in intelligence -->
+<div class="ai-panel" id="ai-panel">
+
+  <!-- Header -->
+  <div class="ai-panel-hdr">
+    <div class="ai-panel-hdr-icon">✦</div>
+    <div class="ai-panel-hdr-info">
+      <div class="ai-panel-hdr-title">ReqNova AI Assistant</div>
+      <div class="ai-panel-hdr-sub">Built-in intelligence · No API key required</div>
+    </div>
+    <button class="ai-panel-close" onclick="toggleAiPanel()" title="Close AI Panel">✕</button>
+  </div>
+
+  <!-- Quick Action Buttons -->
+  <div class="ai-quick-actions">
+    <button class="ai-qa-btn" onclick="aiAction('explain')">
+      <span class="ai-qa-icon">🔍</span>
+      <span class="ai-qa-label">Explain Response</span>
+      <span class="ai-qa-desc">Plain-English analysis of the current response</span>
+    </button>
+    <button class="ai-qa-btn" onclick="aiAction('tests')">
+      <span class="ai-qa-icon">🧪</span>
+      <span class="ai-qa-label">Generate Tests</span>
+      <span class="ai-qa-desc">Auto-write pm.test() assertions</span>
+    </button>
+    <button class="ai-qa-btn" onclick="aiAction('debug')">
+      <span class="ai-qa-icon">🐛</span>
+      <span class="ai-qa-label">Debug Error</span>
+      <span class="ai-qa-desc">Diagnose 4xx/5xx errors instantly</span>
+    </button>
+    <button class="ai-qa-btn" onclick="aiAction('build')">
+      <span class="ai-qa-icon">🏗️</span>
+      <span class="ai-qa-label">Build Request</span>
+      <span class="ai-qa-desc">Describe an API in plain English</span>
+    </button>
+    <button class="ai-qa-btn" onclick="aiAction('docs')">
+      <span class="ai-qa-icon">📝</span>
+      <span class="ai-qa-label">Generate Docs</span>
+      <span class="ai-qa-desc">Document the current request</span>
+    </button>
+    <button class="ai-qa-btn" onclick="aiAction('optimize')">
+      <span class="ai-qa-icon">⚡</span>
+      <span class="ai-qa-label">Optimize Request</span>
+      <span class="ai-qa-desc">Suggest header & performance improvements</span>
+    </button>
+  </div>
+
+  <!-- Chat Area -->
+  <div class="ai-chat-area" id="ai-chat-area">
+    <div class="ai-welcome" id="ai-welcome">
+      <div class="ai-welcome-icon">✦</div>
+      <h3>ReqNova AI is ready</h3>
+      <p>Use the quick actions above, or ask me anything about APIs, authentication, debugging, or your current request.</p>
+    </div>
+  </div>
+
+  <!-- Input Area -->
+  <div class="ai-input-area">
+    <textarea class="ai-input" id="ai-input" placeholder="Ask anything about APIs… e.g. 'How do I add Bearer token auth?' or 'Explain 429 rate limiting'" rows="1"
+      onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();aiSendChat()}"
+      oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px'"></textarea>
+    <button class="ai-send-btn" id="ai-send-btn" onclick="aiSendChat()" title="Send (Ctrl+Enter)">➤</button>
+  </div>
+</div>
+
+<!-- AI Floating Action Button -->
+<button class="ai-fab" id="ai-fab" onclick="toggleAiPanel()" title="Open AI Assistant (no API key needed)" style="display:none">✦</button>
 
 <div id="toasts"></div>
 <script src="web-api.js"></script><script src="app.js"></script>
