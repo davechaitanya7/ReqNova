@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy"
   content="default-src 'self' 'unsafe-inline' 'unsafe-eval'; img-src 'self' data: blob:;">
+<!-- CSP relaxed for web browser -->
 <title>ReqNova</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css"><meta name="description" content="ReqNova - Free Open-Source API Client Web App"><meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
 <body>
 
@@ -14,7 +15,7 @@
   <!-- LOGIN SCREEN -->
   <div class="login-screen" id="login-screen" style="display:none">
     <div class="login-card">
-      <div class="login-logo">ðŸŒŠ</div>
+      <div class="login-logo">🌊</div>
       <div class="login-brand">ReqNova</div>
       <div class="login-sub">Free &amp; Open-Source API Client</div>
       <div class="login-tabs">
@@ -26,7 +27,7 @@
         <div class="login-field"><label>Password</label><input type="password" id="li-pass" placeholder="Password" autocomplete="current-password"></div>
         <div class="login-err" id="li-err"></div>
         <button class="login-btn" onclick="doSignIn()">Sign In</button>
-        <button class="login-skip" onclick="skipLogin()">Continue without account â†’</button>
+        <button class="login-skip" onclick="skipLogin()">Continue without account →</button>
       </div>
       <div id="lf-signup" style="display:none">
         <div class="login-field"><label>Full Name</label><input type="text" id="su-name" placeholder="Jane Smith"></div>
@@ -34,7 +35,27 @@
         <div class="login-field"><label>Password</label><input type="password" id="su-pass" placeholder="Min. 8 characters"></div>
         <div class="login-err" id="su-err"></div>
         <button class="login-btn" onclick="doSignUp()">Create Account</button>
-        <button class="login-skip" onclick="skipLogin()">Continue without account â†’</button>
+        <button class="login-skip" onclick="skipLogin()">Continue without account →</button>
+      
+      <!-- About Pane -->
+      <div class="hpane" id="help-pane-about" style="display:none;">
+        <h3 style="margin-top:0; color:var(--accent);">✦ ReqNova Desktop v1.7.0</h3>
+        <p>ReqNova is a high-performance, open-source API client designed for speed, privacy, and productivity.</p>
+        
+        <div style="margin: 20px 0; padding: 15px; background: var(--bg3); border-radius: 8px; border-left: 4px solid var(--accent);">
+          <h4 style="margin: 0 0 10px 0;">Created by Chaitanya Dave</h4>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">This proprietary engine features zero-dependency offline AI, native Electron architecture, and advanced proxy bypassing.</p>
+        </div>
+
+        <h4>Key Features</h4>
+        <ul style="color: var(--text-muted); line-height: 1.6; padding-left: 20px;">
+          <li><strong>Offline AI Engine:</strong> Auto-generate tests, debug errors, and optimize requests without API keys.</li>
+          <li><strong>No CORS Restrictions:</strong> Native desktop networking bypasses browser limitations.</li>
+          <li><strong>Advanced Auth:</strong> Built-in support for Bearer, OAuth 2.0, API Keys, and automatic Digest Auth.</li>
+          <li><strong>Environment Variables:</strong> Secure, local-only variable resolution.</li>
+        </ul>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 30px;">&copy; 2024-2026 Chaitanya Dave. All Rights Reserved.</p>
+      </div>
       </div>
     </div>
   </div>
@@ -45,12 +66,12 @@
     <!-- TOP NAV -->
     <div class="top-nav">
       <div class="top-nav-left">
-        <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Toggle Sidebar">â˜°</button>
-        <span class="top-logo">ðŸŒŠ <span class="top-logo-name">ReqNova</span></span>
+        <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="Toggle Sidebar">☰</button>
+        <span class="top-logo">🌊 <span class="top-logo-name">ReqNova</span></span>
       </div>
       <div class="top-nav-center">
         <div class="global-search-wrap">
-          <input class="global-search" id="global-search" placeholder="ðŸ”  Search (Ctrl+K)"
+          <input class="global-search" id="global-search" placeholder="🔍  Search (Ctrl+K)"
             oninput="globalSearch(this.value)" onkeydown="if(event.key==='Escape')this.blur()">
         </div>
       </div>
@@ -61,17 +82,17 @@
             <option value="">No Environment</option>
           </select>
         </div>
-        <button class="top-icon-btn" onclick="openRunnerModal()" title="Collection Runner (run all requests)">â–¶ Runner</button>
-        <button class="top-icon-btn" onclick="openSettingsModal()" title="Settings">âš™</button>
-        <button class="top-icon-btn" onclick="openShortcutsModal()" title="Help & Setup Guide (?)">?</button>
-        <button class="top-icon-btn" onclick="toggleAiPanel()" title="AI Assistant" id="ai-nav-btn" style="background:linear-gradient(135deg,rgba(99,102,241,.2),rgba(139,92,246,.15));border-color:rgba(99,102,241,.4);color:#818cf8;font-weight:700">&#x2726; AI</button>
+        <button class="top-icon-btn" onclick="openRunnerModal()" title="Collection Runner (run all requests)">▶ Runner</button>
+        <button class="top-icon-btn" onclick="openSettingsModal()" title="Settings">⚙</button>
+        <button class="top-icon-btn" onclick="openShortcutsModal()" title="Keyboard Shortcuts (?)">?</button>
+        <button class="top-icon-btn" onclick="toggleAiPanel()" title="AI Assistant — No API key needed" id="ai-nav-btn" style="background:linear-gradient(135deg,rgba(99,102,241,.2),rgba(139,92,246,.15));border-color:rgba(99,102,241,.4);color:#818cf8;font-weight:700">✦ AI</button>
       </div>
       <div class="top-nav-right">
         <div class="user-badge" id="user-badge" onclick="toggleUserMenu()">
           <div class="user-avatar" id="user-avatar">?</div>
           <span class="user-name" id="user-name-badge">Guest</span>
           <span class="plan-badge free" id="user-plan-badge">Free</span>
-          <span style="font-size:10px;color:var(--text3)">â–¾</span>
+          <span style="font-size:10px;color:var(--text3)">▾</span>
         </div>
         <div class="user-menu hidden" id="user-menu">
           <div class="user-menu-info">
@@ -79,13 +100,13 @@
             <div class="user-menu-email" id="um-email">Not signed in</div>
           </div>
           <div class="user-menu-sep"></div>
-          <button class="user-menu-item" onclick="openProfileModal()">ðŸ‘¤ Profile</button>
-          <button class="user-menu-item" id="um-upgrade-btn" onclick="openUpgradeModal()" style="color:var(--yellow);font-weight:600">âš¡ Upgrade to Pro</button>
-          <button class="user-menu-item" onclick="openFeedbackModal()">ðŸ’¬ Send Feedback</button>
-          <button class="user-menu-item" onclick="exportAllData()">ðŸ“¦ Export All Data</button>
-          <button class="user-menu-item" onclick="importAllData()">ðŸ“¥ Import Data</button>
+          <button class="user-menu-item" onclick="openProfileModal()">👤 Profile</button>
+          <button class="user-menu-item" id="um-upgrade-btn" onclick="openUpgradeModal()" style="color:var(--yellow);font-weight:600">⚡ Upgrade to Pro</button>
+          <button class="user-menu-item" onclick="openFeedbackModal()">💬 Send Feedback</button>
+          <button class="user-menu-item" onclick="exportAllData()">📦 Export All Data</button>
+          <button class="user-menu-item" onclick="importAllData()">📥 Import Data</button>
           <div class="user-menu-sep"></div>
-          <button class="user-menu-item danger" onclick="signOut()">âŽ‹ Sign Out</button>
+          <button class="user-menu-item danger" onclick="signOut()">⎋ Sign Out</button>
         </div>
       </div>
     </div>
@@ -106,11 +127,11 @@
         <!-- COLLECTIONS TAB -->
         <div class="stab-content" id="stabcontent-collections">
           <div class="sidebar-actions-row">
-            <button class="new-col-btn" onclick="newCollection()">ï¼‹ New</button>
-            <button class="import-btn" onclick="importCollectionDialog()" title="Import Postman / ReqNova JSON">â‡‘ Import</button>
-            <button class="import-btn" onclick="pasteCurlDialog()" title="Import cURL command as a new request">âŠ‚ cURL</button>
+            <button class="new-col-btn" onclick="newCollection()">＋ New</button>
+            <button class="import-btn" onclick="importCollectionDialog()" title="Import Postman / ReqNova JSON">⇑ Import</button>
+            <button class="import-btn" onclick="pasteCurlDialog()" title="Import cURL command as a new request">⊂ cURL</button>
             <div class="col-search-wrap">
-              <input class="col-search" id="col-search" placeholder="Filterâ€¦" oninput="filterCollections(this.value)">
+              <input class="col-search" id="col-search" placeholder="Filter…" oninput="filterCollections(this.value)">
             </div>
           </div>
           <div class="collections-tree" id="collections-tree"></div>
@@ -119,8 +140,8 @@
         <!-- ENVIRONMENTS TAB -->
         <div class="stab-content hidden" id="stabcontent-environments">
           <div class="sidebar-actions-row">
-            <button class="new-col-btn" onclick="createEnvironment()">ï¼‹ Add Env</button>
-            <button class="import-btn" onclick="importEnvFile()">â‡‘ Import</button>
+            <button class="new-col-btn" onclick="createEnvironment()">＋ Add Env</button>
+            <button class="import-btn" onclick="importEnvFile()">⇑ Import</button>
           </div>
           <div class="active-env-row">
             <span style="font-size:11px;color:var(--text3)">Active:</span>
@@ -130,7 +151,7 @@
           </div>
           <div id="env-sidebar-list"></div>
           <div class="env-sidebar-footer">
-            <button class="btn-ghost" onclick="openGlobalsEditor()" style="font-size:11px;width:100%;text-align:left;padding:6px 10px">ðŸŒ Global Variables</button>
+            <button class="btn-ghost" onclick="openGlobalsEditor()" style="font-size:11px;width:100%;text-align:left;padding:6px 10px">🌐 Global Variables</button>
           </div>
         </div>
 
@@ -158,29 +179,49 @@
   </div><!-- /main-app -->
 </div><!-- /app-root -->
 
-<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• MODALS â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<!-- ═══════════════════ MODALS ═══════════════════ -->
 
 <!-- SAVE REQUEST MODAL -->
 <div class="modal-bg" id="save-modal" style="display:none" onclick="if(event.target===this)closeModal('save-modal')">
   <div class="modal" style="width:480px">
-    <div class="modal-hdr"><span>Save Request</span><button class="modal-x" onclick="closeModal('save-modal')">âœ•</button></div>
+    <div class="modal-hdr"><span>Save Request</span><button class="modal-x" onclick="closeModal('save-modal')">✕</button></div>
     <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px">
       <div class="fg"><label class="fl">Request Name *</label><input class="fi" id="save-name" placeholder="My Request"></div>
-      <div class="fg"><label class="fl">Description</label><textarea class="fi" id="save-desc" rows="2" placeholder="Optional descriptionâ€¦"></textarea></div>
+      <div class="fg"><label class="fl">Description</label><textarea class="fi" id="save-desc" rows="2" placeholder="Optional description…"></textarea></div>
       <div class="fg">
         <label class="fl">Save to Collection *</label>
         <div style="display:flex;gap:8px;align-items:center">
           <select class="fs" id="save-col" style="flex:1"></select>
-          <button class="icon-btn" onclick="promptNewColInModal()" title="New collection">ï¼‹</button>
+          <button class="icon-btn" onclick="promptNewColInModal()" title="New collection">＋</button>
         </div>
         <div class="fg" style="margin-top:8px">
           <label class="fl">Folder (optional)</label>
-          <select class="fs" id="save-folder"><option value="">â€” Root of collection â€”</option></select>
+          <select class="fs" id="save-folder"><option value="">— Root of collection —</option></select>
         </div>
       </div>
       <div class="modal-footer">
         <button class="btn-sec" onclick="closeModal('save-modal')">Cancel</button>
         <button class="btn-pri" onclick="confirmSave()">Save</button>
+      
+      <!-- About Pane -->
+      <div class="hpane" id="help-pane-about" style="display:none;">
+        <h3 style="margin-top:0; color:var(--accent);">✦ ReqNova Desktop v1.7.0</h3>
+        <p>ReqNova is a high-performance, open-source API client designed for speed, privacy, and productivity.</p>
+        
+        <div style="margin: 20px 0; padding: 15px; background: var(--bg3); border-radius: 8px; border-left: 4px solid var(--accent);">
+          <h4 style="margin: 0 0 10px 0;">Created by Chaitanya Dave</h4>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">This proprietary engine features zero-dependency offline AI, native Electron architecture, and advanced proxy bypassing.</p>
+        </div>
+
+        <h4>Key Features</h4>
+        <ul style="color: var(--text-muted); line-height: 1.6; padding-left: 20px;">
+          <li><strong>Offline AI Engine:</strong> Auto-generate tests, debug errors, and optimize requests without API keys.</li>
+          <li><strong>No CORS Restrictions:</strong> Native desktop networking bypasses browser limitations.</li>
+          <li><strong>Advanced Auth:</strong> Built-in support for Bearer, OAuth 2.0, API Keys, and automatic Digest Auth.</li>
+          <li><strong>Environment Variables:</strong> Secure, local-only variable resolution.</li>
+        </ul>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 30px;">&copy; 2024-2026 Chaitanya Dave. All Rights Reserved.</p>
+      </div>
       </div>
     </div>
   </div>
@@ -192,26 +233,26 @@
     <div class="modal-hdr">
       <span>Environments</span>
       <div style="display:flex;gap:8px;align-items:center">
-        <button class="icon-btn" onclick="importEnvFile()">â‡‘ Import</button>
-        <button class="modal-x" onclick="closeModal('env-modal')">âœ•</button>
+        <button class="icon-btn" onclick="importEnvFile()">⇑ Import</button>
+        <button class="modal-x" onclick="closeModal('env-modal')">✕</button>
       </div>
     </div>
     <div class="env-manager-layout">
       <div class="env-sidebar-panel">
-        <button class="env-add-btn" onclick="createEnvironment()">ï¼‹ Add Environment</button>
+        <button class="env-add-btn" onclick="createEnvironment()">＋ Add Environment</button>
         <div id="env-modal-list"></div>
-        <div class="env-sidebar-footer"><button class="btn-ghost" onclick="openGlobalsEditor()" style="font-size:11px;width:100%">ðŸŒ Globals</button></div>
+        <div class="env-sidebar-footer"><button class="btn-ghost" onclick="openGlobalsEditor()" style="font-size:11px;width:100%">🌐 Globals</button></div>
       </div>
       <div class="env-editor" id="env-editor">
-        <div class="env-editor-empty" id="env-editor-empty"><div style="font-size:36px;opacity:.15">ðŸŒ</div><div style="color:var(--text3);font-size:13px;margin-top:8px">Select or create an environment</div></div>
+        <div class="env-editor-empty" id="env-editor-empty"><div style="font-size:36px;opacity:.15">🌍</div><div style="color:var(--text3);font-size:13px;margin-top:8px">Select or create an environment</div></div>
         <div id="env-editor-content" class="env-content-panel" style="display:none">
           <div class="env-editor-header">
             <input class="env-name-inp" id="env-name-inp" placeholder="Environment name" oninput="markEnvDirty()">
             <div style="display:flex;gap:6px;align-items:center">
               <span class="env-dirty-badge hidden" id="env-dirty-badge">Unsaved</span>
-              <button class="icon-btn" onclick="duplicateEnv()" title="Duplicate">âŽ˜ Duplicate</button>
-              <button class="icon-btn" onclick="exportEnvFile()" title="Export">â¬‡ Export</button>
-              <button class="btn-danger-outline" onclick="deleteEnvConfirm()">ðŸ—‘ Delete</button>
+              <button class="icon-btn" onclick="duplicateEnv()" title="Duplicate">⎘ Duplicate</button>
+              <button class="icon-btn" onclick="exportEnvFile()" title="Export">⬇ Export</button>
+              <button class="btn-danger-outline" onclick="deleteEnvConfirm()">🗑 Delete</button>
             </div>
           </div>
           <div class="env-vars-wrap">
@@ -232,6 +273,26 @@
             <div style="display:flex;gap:8px"><button class="btn-sec" onclick="resetEnvChanges()">Reset</button><button class="btn-pri" onclick="saveEnv()">Save</button></div>
           </div>
         </div>
+      
+      <!-- About Pane -->
+      <div class="hpane" id="help-pane-about" style="display:none;">
+        <h3 style="margin-top:0; color:var(--accent);">✦ ReqNova Desktop v1.7.0</h3>
+        <p>ReqNova is a high-performance, open-source API client designed for speed, privacy, and productivity.</p>
+        
+        <div style="margin: 20px 0; padding: 15px; background: var(--bg3); border-radius: 8px; border-left: 4px solid var(--accent);">
+          <h4 style="margin: 0 0 10px 0;">Created by Chaitanya Dave</h4>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">This proprietary engine features zero-dependency offline AI, native Electron architecture, and advanced proxy bypassing.</p>
+        </div>
+
+        <h4>Key Features</h4>
+        <ul style="color: var(--text-muted); line-height: 1.6; padding-left: 20px;">
+          <li><strong>Offline AI Engine:</strong> Auto-generate tests, debug errors, and optimize requests without API keys.</li>
+          <li><strong>No CORS Restrictions:</strong> Native desktop networking bypasses browser limitations.</li>
+          <li><strong>Advanced Auth:</strong> Built-in support for Bearer, OAuth 2.0, API Keys, and automatic Digest Auth.</li>
+          <li><strong>Environment Variables:</strong> Secure, local-only variable resolution.</li>
+        </ul>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 30px;">&copy; 2024-2026 Chaitanya Dave. All Rights Reserved.</p>
+      </div>
       </div>
     </div>
   </div>
@@ -240,7 +301,7 @@
 <!-- GLOBALS MODAL -->
 <div class="modal-bg" id="globals-modal" style="display:none" onclick="if(event.target===this)closeModal('globals-modal')">
   <div class="modal env-modal-wide" style="max-height:70vh">
-    <div class="modal-hdr"><span>ðŸŒ Global Variables</span><button class="modal-x" onclick="closeModal('globals-modal')">âœ•</button></div>
+    <div class="modal-hdr"><span>🌐 Global Variables</span><button class="modal-x" onclick="closeModal('globals-modal')">✕</button></div>
     <div style="padding:16px;display:flex;flex-direction:column;gap:10px;flex:1;overflow:hidden">
       <div style="font-size:12px;color:var(--text2)">Available in all requests. Overridden by active environment variables.</div>
       <div style="flex:1;overflow-y:auto">
@@ -251,6 +312,26 @@
       <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:8px;border-top:1px solid var(--border)">
         <button class="btn-sec" onclick="closeModal('globals-modal')">Cancel</button>
         <button class="btn-pri" onclick="saveGlobals()">Save Globals</button>
+      
+      <!-- About Pane -->
+      <div class="hpane" id="help-pane-about" style="display:none;">
+        <h3 style="margin-top:0; color:var(--accent);">✦ ReqNova Desktop v1.7.0</h3>
+        <p>ReqNova is a high-performance, open-source API client designed for speed, privacy, and productivity.</p>
+        
+        <div style="margin: 20px 0; padding: 15px; background: var(--bg3); border-radius: 8px; border-left: 4px solid var(--accent);">
+          <h4 style="margin: 0 0 10px 0;">Created by Chaitanya Dave</h4>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">This proprietary engine features zero-dependency offline AI, native Electron architecture, and advanced proxy bypassing.</p>
+        </div>
+
+        <h4>Key Features</h4>
+        <ul style="color: var(--text-muted); line-height: 1.6; padding-left: 20px;">
+          <li><strong>Offline AI Engine:</strong> Auto-generate tests, debug errors, and optimize requests without API keys.</li>
+          <li><strong>No CORS Restrictions:</strong> Native desktop networking bypasses browser limitations.</li>
+          <li><strong>Advanced Auth:</strong> Built-in support for Bearer, OAuth 2.0, API Keys, and automatic Digest Auth.</li>
+          <li><strong>Environment Variables:</strong> Secure, local-only variable resolution.</li>
+        </ul>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 30px;">&copy; 2024-2026 Chaitanya Dave. All Rights Reserved.</p>
+      </div>
       </div>
     </div>
   </div>
@@ -259,10 +340,30 @@
 <!-- NEW COLLECTION MODAL -->
 <div class="modal-bg" id="new-col-modal" style="display:none" onclick="if(event.target===this)closeModal('new-col-modal')">
   <div class="modal" style="width:400px">
-    <div class="modal-hdr"><span>ðŸ“ New Collection</span><button class="modal-x" onclick="closeModal('new-col-modal')">âœ•</button></div>
+    <div class="modal-hdr"><span>📁 New Collection</span><button class="modal-x" onclick="closeModal('new-col-modal')">✕</button></div>
     <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px">
       <div class="fg"><label class="fl">Collection Name *</label><input class="fi" id="new-col-name-inp" placeholder="My Collection" onkeydown="if(event.key==='Enter')confirmNewCollection()"></div>
-      <div class="modal-footer"><button class="btn-sec" onclick="closeModal('new-col-modal')">Cancel</button><button class="btn-pri" onclick="confirmNewCollection()">Create Collection</button></div>
+      <div class="modal-footer"><button class="btn-sec" onclick="closeModal('new-col-modal')">Cancel</button><button class="btn-pri" onclick="confirmNewCollection()">Create Collection</button>
+      <!-- About Pane -->
+      <div class="hpane" id="help-pane-about" style="display:none;">
+        <h3 style="margin-top:0; color:var(--accent);">✦ ReqNova Desktop v1.7.0</h3>
+        <p>ReqNova is a high-performance, open-source API client designed for speed, privacy, and productivity.</p>
+        
+        <div style="margin: 20px 0; padding: 15px; background: var(--bg3); border-radius: 8px; border-left: 4px solid var(--accent);">
+          <h4 style="margin: 0 0 10px 0;">Created by Chaitanya Dave</h4>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">This proprietary engine features zero-dependency offline AI, native Electron architecture, and advanced proxy bypassing.</p>
+        </div>
+
+        <h4>Key Features</h4>
+        <ul style="color: var(--text-muted); line-height: 1.6; padding-left: 20px;">
+          <li><strong>Offline AI Engine:</strong> Auto-generate tests, debug errors, and optimize requests without API keys.</li>
+          <li><strong>No CORS Restrictions:</strong> Native desktop networking bypasses browser limitations.</li>
+          <li><strong>Advanced Auth:</strong> Built-in support for Bearer, OAuth 2.0, API Keys, and automatic Digest Auth.</li>
+          <li><strong>Environment Variables:</strong> Secure, local-only variable resolution.</li>
+        </ul>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 30px;">&copy; 2024-2026 Chaitanya Dave. All Rights Reserved.</p>
+      </div>
+      </div>
     </div>
   </div>
 </div>
@@ -270,10 +371,30 @@
 <!-- NEW ENVIRONMENT MODAL -->
 <div class="modal-bg" id="new-env-modal" style="display:none" onclick="if(event.target===this)closeModal('new-env-modal')">
   <div class="modal" style="width:400px">
-    <div class="modal-hdr"><span>ðŸŒ New Environment</span><button class="modal-x" onclick="closeModal('new-env-modal')">âœ•</button></div>
+    <div class="modal-hdr"><span>🌍 New Environment</span><button class="modal-x" onclick="closeModal('new-env-modal')">✕</button></div>
     <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px">
       <div class="fg"><label class="fl">Environment Name *</label><input class="fi" id="new-env-name-inp" placeholder="Development" onkeydown="if(event.key==='Enter')confirmNewEnv()"></div>
-      <div class="modal-footer"><button class="btn-sec" onclick="closeModal('new-env-modal')">Cancel</button><button class="btn-pri" onclick="confirmNewEnv()">Create Environment</button></div>
+      <div class="modal-footer"><button class="btn-sec" onclick="closeModal('new-env-modal')">Cancel</button><button class="btn-pri" onclick="confirmNewEnv()">Create Environment</button>
+      <!-- About Pane -->
+      <div class="hpane" id="help-pane-about" style="display:none;">
+        <h3 style="margin-top:0; color:var(--accent);">✦ ReqNova Desktop v1.7.0</h3>
+        <p>ReqNova is a high-performance, open-source API client designed for speed, privacy, and productivity.</p>
+        
+        <div style="margin: 20px 0; padding: 15px; background: var(--bg3); border-radius: 8px; border-left: 4px solid var(--accent);">
+          <h4 style="margin: 0 0 10px 0;">Created by Chaitanya Dave</h4>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">This proprietary engine features zero-dependency offline AI, native Electron architecture, and advanced proxy bypassing.</p>
+        </div>
+
+        <h4>Key Features</h4>
+        <ul style="color: var(--text-muted); line-height: 1.6; padding-left: 20px;">
+          <li><strong>Offline AI Engine:</strong> Auto-generate tests, debug errors, and optimize requests without API keys.</li>
+          <li><strong>No CORS Restrictions:</strong> Native desktop networking bypasses browser limitations.</li>
+          <li><strong>Advanced Auth:</strong> Built-in support for Bearer, OAuth 2.0, API Keys, and automatic Digest Auth.</li>
+          <li><strong>Environment Variables:</strong> Secure, local-only variable resolution.</li>
+        </ul>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 30px;">&copy; 2024-2026 Chaitanya Dave. All Rights Reserved.</p>
+      </div>
+      </div>
     </div>
   </div>
 </div>
@@ -281,11 +402,31 @@
 <!-- RENAME COLLECTION MODAL -->
 <div class="modal-bg" id="rename-col-modal" style="display:none" onclick="if(event.target===this)closeModal('rename-col-modal')">
   <div class="modal" style="width:380px">
-    <div class="modal-hdr"><span>Rename Collection</span><button class="modal-x" onclick="closeModal('rename-col-modal')">âœ•</button></div>
+    <div class="modal-hdr"><span>Rename Collection</span><button class="modal-x" onclick="closeModal('rename-col-modal')">✕</button></div>
     <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px">
       <div class="fg"><label class="fl">Collection Name</label><input class="fi" id="rename-col-inp" placeholder="Collection name"></div>
       <input type="hidden" id="rename-col-id">
-      <div class="modal-footer"><button class="btn-sec" onclick="closeModal('rename-col-modal')">Cancel</button><button class="btn-pri" onclick="confirmRenameCol()">Rename</button></div>
+      <div class="modal-footer"><button class="btn-sec" onclick="closeModal('rename-col-modal')">Cancel</button><button class="btn-pri" onclick="confirmRenameCol()">Rename</button>
+      <!-- About Pane -->
+      <div class="hpane" id="help-pane-about" style="display:none;">
+        <h3 style="margin-top:0; color:var(--accent);">✦ ReqNova Desktop v1.7.0</h3>
+        <p>ReqNova is a high-performance, open-source API client designed for speed, privacy, and productivity.</p>
+        
+        <div style="margin: 20px 0; padding: 15px; background: var(--bg3); border-radius: 8px; border-left: 4px solid var(--accent);">
+          <h4 style="margin: 0 0 10px 0;">Created by Chaitanya Dave</h4>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">This proprietary engine features zero-dependency offline AI, native Electron architecture, and advanced proxy bypassing.</p>
+        </div>
+
+        <h4>Key Features</h4>
+        <ul style="color: var(--text-muted); line-height: 1.6; padding-left: 20px;">
+          <li><strong>Offline AI Engine:</strong> Auto-generate tests, debug errors, and optimize requests without API keys.</li>
+          <li><strong>No CORS Restrictions:</strong> Native desktop networking bypasses browser limitations.</li>
+          <li><strong>Advanced Auth:</strong> Built-in support for Bearer, OAuth 2.0, API Keys, and automatic Digest Auth.</li>
+          <li><strong>Environment Variables:</strong> Secure, local-only variable resolution.</li>
+        </ul>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 30px;">&copy; 2024-2026 Chaitanya Dave. All Rights Reserved.</p>
+      </div>
+      </div>
     </div>
   </div>
 </div>
@@ -293,11 +434,31 @@
 <!-- ADD FOLDER MODAL -->
 <div class="modal-bg" id="add-folder-modal" style="display:none" onclick="if(event.target===this)closeModal('add-folder-modal')">
   <div class="modal" style="width:380px">
-    <div class="modal-hdr"><span>Add Folder</span><button class="modal-x" onclick="closeModal('add-folder-modal')">âœ•</button></div>
+    <div class="modal-hdr"><span>Add Folder</span><button class="modal-x" onclick="closeModal('add-folder-modal')">✕</button></div>
     <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px">
       <div class="fg"><label class="fl">Folder Name</label><input class="fi" id="folder-name-inp" placeholder="Folder name"></div>
       <input type="hidden" id="folder-parent-col-id">
-      <div class="modal-footer"><button class="btn-sec" onclick="closeModal('add-folder-modal')">Cancel</button><button class="btn-pri" onclick="confirmAddFolder()">Create Folder</button></div>
+      <div class="modal-footer"><button class="btn-sec" onclick="closeModal('add-folder-modal')">Cancel</button><button class="btn-pri" onclick="confirmAddFolder()">Create Folder</button>
+      <!-- About Pane -->
+      <div class="hpane" id="help-pane-about" style="display:none;">
+        <h3 style="margin-top:0; color:var(--accent);">✦ ReqNova Desktop v1.7.0</h3>
+        <p>ReqNova is a high-performance, open-source API client designed for speed, privacy, and productivity.</p>
+        
+        <div style="margin: 20px 0; padding: 15px; background: var(--bg3); border-radius: 8px; border-left: 4px solid var(--accent);">
+          <h4 style="margin: 0 0 10px 0;">Created by Chaitanya Dave</h4>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">This proprietary engine features zero-dependency offline AI, native Electron architecture, and advanced proxy bypassing.</p>
+        </div>
+
+        <h4>Key Features</h4>
+        <ul style="color: var(--text-muted); line-height: 1.6; padding-left: 20px;">
+          <li><strong>Offline AI Engine:</strong> Auto-generate tests, debug errors, and optimize requests without API keys.</li>
+          <li><strong>No CORS Restrictions:</strong> Native desktop networking bypasses browser limitations.</li>
+          <li><strong>Advanced Auth:</strong> Built-in support for Bearer, OAuth 2.0, API Keys, and automatic Digest Auth.</li>
+          <li><strong>Environment Variables:</strong> Secure, local-only variable resolution.</li>
+        </ul>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 30px;">&copy; 2024-2026 Chaitanya Dave. All Rights Reserved.</p>
+      </div>
+      </div>
     </div>
   </div>
 </div>
@@ -305,7 +466,7 @@
 <!-- PROFILE MODAL -->
 <div class="modal-bg" id="profile-modal" style="display:none" onclick="if(event.target===this)closeModal('profile-modal')">
   <div class="modal" style="width:420px">
-    <div class="modal-hdr"><span>Profile</span><button class="modal-x" onclick="closeModal('profile-modal')">âœ•</button></div>
+    <div class="modal-hdr"><span>Profile</span><button class="modal-x" onclick="closeModal('profile-modal')">✕</button></div>
     <div class="modal-body" style="padding:24px;display:flex;flex-direction:column;gap:14px">
       <div style="display:flex;align-items:center;gap:16px;margin-bottom:8px">
         <div class="profile-avatar" id="profile-avatar-big">?</div>
@@ -315,7 +476,27 @@
       <div class="fg"><label class="fl">Email</label><input class="fi" id="prf-email" placeholder="you@example.com"></div>
       <div class="fg"><label class="fl">New Password (leave blank to keep current)</label><input class="fi" type="password" id="prf-pass" placeholder="New password"></div>
       <div class="login-err" id="prf-err"></div>
-      <div class="modal-footer"><button class="btn-sec" onclick="closeModal('profile-modal')">Cancel</button><button class="btn-pri" onclick="saveProfile()">Save Changes</button></div>
+      <div class="modal-footer"><button class="btn-sec" onclick="closeModal('profile-modal')">Cancel</button><button class="btn-pri" onclick="saveProfile()">Save Changes</button>
+      <!-- About Pane -->
+      <div class="hpane" id="help-pane-about" style="display:none;">
+        <h3 style="margin-top:0; color:var(--accent);">✦ ReqNova Desktop v1.7.0</h3>
+        <p>ReqNova is a high-performance, open-source API client designed for speed, privacy, and productivity.</p>
+        
+        <div style="margin: 20px 0; padding: 15px; background: var(--bg3); border-radius: 8px; border-left: 4px solid var(--accent);">
+          <h4 style="margin: 0 0 10px 0;">Created by Chaitanya Dave</h4>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">This proprietary engine features zero-dependency offline AI, native Electron architecture, and advanced proxy bypassing.</p>
+        </div>
+
+        <h4>Key Features</h4>
+        <ul style="color: var(--text-muted); line-height: 1.6; padding-left: 20px;">
+          <li><strong>Offline AI Engine:</strong> Auto-generate tests, debug errors, and optimize requests without API keys.</li>
+          <li><strong>No CORS Restrictions:</strong> Native desktop networking bypasses browser limitations.</li>
+          <li><strong>Advanced Auth:</strong> Built-in support for Bearer, OAuth 2.0, API Keys, and automatic Digest Auth.</li>
+          <li><strong>Environment Variables:</strong> Secure, local-only variable resolution.</li>
+        </ul>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 30px;">&copy; 2024-2026 Chaitanya Dave. All Rights Reserved.</p>
+      </div>
+      </div>
     </div>
   </div>
 </div>
@@ -323,7 +504,7 @@
 <!-- FEEDBACK MODAL -->
 <div class="modal-bg" id="feedback-modal" style="display:none" onclick="if(event.target===this)closeModal('feedback-modal')">
   <div class="modal" style="width:450px">
-    <div class="modal-hdr"><span>ðŸ’¬ Send Feedback</span><button class="modal-x" onclick="closeModal('feedback-modal')">âœ•</button></div>
+    <div class="modal-hdr"><span>💬 Send Feedback</span><button class="modal-x" onclick="closeModal('feedback-modal')">✕</button></div>
     <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px">
       <div style="font-size:12px;color:var(--text2)">We would love to hear your thoughts, bugs, or feature suggestions!</div>
       <div class="fg">
@@ -342,6 +523,26 @@
       <div class="modal-footer">
         <button class="btn-sec" onclick="closeModal('feedback-modal')">Cancel</button>
         <button class="btn-pri" onclick="submitFeedbackForm()">Submit Feedback</button>
+      
+      <!-- About Pane -->
+      <div class="hpane" id="help-pane-about" style="display:none;">
+        <h3 style="margin-top:0; color:var(--accent);">✦ ReqNova Desktop v1.7.0</h3>
+        <p>ReqNova is a high-performance, open-source API client designed for speed, privacy, and productivity.</p>
+        
+        <div style="margin: 20px 0; padding: 15px; background: var(--bg3); border-radius: 8px; border-left: 4px solid var(--accent);">
+          <h4 style="margin: 0 0 10px 0;">Created by Chaitanya Dave</h4>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">This proprietary engine features zero-dependency offline AI, native Electron architecture, and advanced proxy bypassing.</p>
+        </div>
+
+        <h4>Key Features</h4>
+        <ul style="color: var(--text-muted); line-height: 1.6; padding-left: 20px;">
+          <li><strong>Offline AI Engine:</strong> Auto-generate tests, debug errors, and optimize requests without API keys.</li>
+          <li><strong>No CORS Restrictions:</strong> Native desktop networking bypasses browser limitations.</li>
+          <li><strong>Advanced Auth:</strong> Built-in support for Bearer, OAuth 2.0, API Keys, and automatic Digest Auth.</li>
+          <li><strong>Environment Variables:</strong> Secure, local-only variable resolution.</li>
+        </ul>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 30px;">&copy; 2024-2026 Chaitanya Dave. All Rights Reserved.</p>
+      </div>
       </div>
     </div>
   </div>
@@ -350,25 +551,45 @@
 <!-- UPGRADE PRO MODAL -->
 <div class="modal-bg" id="upgrade-modal" style="display:none" onclick="if(event.target===this)closeModal('upgrade-modal')">
   <div class="modal" style="width:480px">
-    <div class="modal-hdr"><span>ðŸŒŠ Upgrade to ReqNova Pro</span><button class="modal-x" onclick="closeModal('upgrade-modal')">âœ•</button></div>
+    <div class="modal-hdr"><span>🌊 Upgrade to ReqNova Pro</span><button class="modal-x" onclick="closeModal('upgrade-modal')">✕</button></div>
     <div class="modal-body" style="padding:24px;display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center">
-      <div style="font-size:40px">ðŸš€</div>
+      <div style="font-size:40px">🚀</div>
       <div>
         <h2 style="margin:0 0 8px 0;font-size:20px;font-weight:600;color:var(--text)">Unlock ReqNova Pro</h2>
         <p style="margin:0;font-size:13px;color:var(--text2)">Take your API testing pipeline to the next level with real-time cloud synchronization.</p>
       </div>
       <div style="background:var(--bg4);border:1px solid var(--border);border-radius:8px;padding:14px;width:100%;text-align:left;display:flex;flex-direction:column;gap:8px;font-size:12px">
-        <div style="display:flex;align-items:center;gap:8px"><span>âœ…</span> <strong>Unlimited collections &amp; environments</strong> (Free tier is limited to 3)</div>
-        <div style="display:flex;align-items:center;gap:8px"><span>âœ…</span> <strong>Real-time cross-device workspace sync</strong></div>
-        <div style="display:flex;align-items:center;gap:8px"><span>âœ…</span> <strong>Shared team environments &amp; variables</strong></div>
-        <div style="display:flex;align-items:center;gap:8px"><span>âœ…</span> <strong>Premium priority support</strong></div>
+        <div style="display:flex;align-items:center;gap:8px"><span>✅</span> <strong>Unlimited collections &amp; environments</strong> (Free tier is limited to 3)</div>
+        <div style="display:flex;align-items:center;gap:8px"><span>✅</span> <strong>Real-time cross-device workspace sync</strong></div>
+        <div style="display:flex;align-items:center;gap:8px"><span>✅</span> <strong>Shared team environments &amp; variables</strong></div>
+        <div style="display:flex;align-items:center;gap:8px"><span>✅</span> <strong>Premium priority support</strong></div>
       </div>
       <div style="margin:8px 0">
         <span style="font-size:28px;font-weight:700;color:var(--text)">$9</span>
         <span style="font-size:14px;color:var(--text3)">/ month</span>
       </div>
-      <button class="btn-pri" id="upgrade-checkout-btn" onclick="startProCheckout()" style="width:100%;padding:10px;font-size:14px">Upgrade Now â†’</button>
-      <div style="font-size:11px;color:var(--text3)">Secure billing powered by Stripe. Cancel anytime.</div>
+      <button class="btn-pri" id="upgrade-checkout-btn" onclick="startProCheckout()" style="width:100%;padding:10px;font-size:14px">Upgrade Now →</button>
+      <div style="font-size:11px;color:var(--text3)">Secure billing powered by Stripe. Cancel anytime.
+      <!-- About Pane -->
+      <div class="hpane" id="help-pane-about" style="display:none;">
+        <h3 style="margin-top:0; color:var(--accent);">✦ ReqNova Desktop v1.7.0</h3>
+        <p>ReqNova is a high-performance, open-source API client designed for speed, privacy, and productivity.</p>
+        
+        <div style="margin: 20px 0; padding: 15px; background: var(--bg3); border-radius: 8px; border-left: 4px solid var(--accent);">
+          <h4 style="margin: 0 0 10px 0;">Created by Chaitanya Dave</h4>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">This proprietary engine features zero-dependency offline AI, native Electron architecture, and advanced proxy bypassing.</p>
+        </div>
+
+        <h4>Key Features</h4>
+        <ul style="color: var(--text-muted); line-height: 1.6; padding-left: 20px;">
+          <li><strong>Offline AI Engine:</strong> Auto-generate tests, debug errors, and optimize requests without API keys.</li>
+          <li><strong>No CORS Restrictions:</strong> Native desktop networking bypasses browser limitations.</li>
+          <li><strong>Advanced Auth:</strong> Built-in support for Bearer, OAuth 2.0, API Keys, and automatic Digest Auth.</li>
+          <li><strong>Environment Variables:</strong> Secure, local-only variable resolution.</li>
+        </ul>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 30px;">&copy; 2024-2026 Chaitanya Dave. All Rights Reserved.</p>
+      </div>
+      </div>
     </div>
   </div>
 </div>
@@ -376,7 +597,7 @@
 <!-- CURL IMPORT MODAL -->
 <div class="modal-bg" id="curl-modal" style="display:none" onclick="if(event.target===this)closeModal('curl-modal')">
   <div class="modal" style="width:640px">
-    <div class="modal-hdr"><span>âŠ‚ Import from cURL</span><button class="modal-x" onclick="closeModal('curl-modal')">âœ•</button></div>
+    <div class="modal-hdr"><span>⊂ Import from cURL</span><button class="modal-x" onclick="closeModal('curl-modal')">✕</button></div>
     <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px">
       <div style="font-size:12px;color:var(--text2)">Paste a cURL command and it will be parsed into a new request tab.</div>
       <textarea class="fi code-ta" id="curl-input" rows="7" placeholder="curl 'https://api.example.com/users' \&#10;  -X POST \&#10;  -H 'Content-Type: application/json' \&#10;  -H 'Authorization: Bearer token' \&#10;  -d '{&quot;name&quot;:&quot;John&quot;}'" style="font-size:12px;font-family:var(--mono);resize:vertical;background:var(--bg0)"></textarea>
@@ -384,6 +605,26 @@
       <div class="modal-footer">
         <button class="btn-sec" onclick="closeModal('curl-modal')">Cancel</button>
         <button class="btn-pri" onclick="confirmPasteCurl()">Import as New Tab</button>
+      
+      <!-- About Pane -->
+      <div class="hpane" id="help-pane-about" style="display:none;">
+        <h3 style="margin-top:0; color:var(--accent);">✦ ReqNova Desktop v1.7.0</h3>
+        <p>ReqNova is a high-performance, open-source API client designed for speed, privacy, and productivity.</p>
+        
+        <div style="margin: 20px 0; padding: 15px; background: var(--bg3); border-radius: 8px; border-left: 4px solid var(--accent);">
+          <h4 style="margin: 0 0 10px 0;">Created by Chaitanya Dave</h4>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">This proprietary engine features zero-dependency offline AI, native Electron architecture, and advanced proxy bypassing.</p>
+        </div>
+
+        <h4>Key Features</h4>
+        <ul style="color: var(--text-muted); line-height: 1.6; padding-left: 20px;">
+          <li><strong>Offline AI Engine:</strong> Auto-generate tests, debug errors, and optimize requests without API keys.</li>
+          <li><strong>No CORS Restrictions:</strong> Native desktop networking bypasses browser limitations.</li>
+          <li><strong>Advanced Auth:</strong> Built-in support for Bearer, OAuth 2.0, API Keys, and automatic Digest Auth.</li>
+          <li><strong>Environment Variables:</strong> Secure, local-only variable resolution.</li>
+        </ul>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 30px;">&copy; 2024-2026 Chaitanya Dave. All Rights Reserved.</p>
+      </div>
       </div>
     </div>
   </div>
@@ -392,7 +633,7 @@
 <!-- SETTINGS MODAL -->
 <div class="modal-bg" id="settings-modal" style="display:none" onclick="if(event.target===this)closeModal('settings-modal')">
   <div class="modal" style="width:460px">
-    <div class="modal-hdr"><span>âš™ Settings</span><button class="modal-x" onclick="closeModal('settings-modal')">âœ•</button></div>
+    <div class="modal-hdr"><span>⚙ Settings</span><button class="modal-x" onclick="closeModal('settings-modal')">✕</button></div>
     <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:18px">
       <div class="settings-group">
         <div class="settings-group-title">Request</div>
@@ -405,12 +646,8 @@
           <label class="toggle-switch"><input type="checkbox" id="st-ssl"><span class="toggle-slider"></span></label>
         </div>
         <div class="settings-row">
-          <label class="settings-lbl">Enable Request Timeout</label>
-          <label class="toggle-switch"><input type="checkbox" id="st-timeout-enabled" onchange="document.getElementById('st-timeout').disabled=!this.checked"><span class="toggle-slider"></span></label>
-        </div>
-        <div class="settings-row">
-          <label class="settings-lbl">Request Timeout (ms)</label>
-          <input class="fi" id="st-timeout" type="number" min="1000" max="300000" step="1000" style="width:110px;padding:5px 8px" placeholder="30000">
+          <label class="settings-lbl">Request Timeout (ms) <span style="font-size:10px;color:var(--text3)">0 = no timeout</span></label>
+          <input class="fi" id="st-timeout" type="number" min="0" max="300000" step="1000" style="width:110px;padding:5px 8px" placeholder="30000">
         </div>
       </div>
       <div class="settings-group">
@@ -423,6 +660,26 @@
       <div class="modal-footer">
         <button class="btn-sec" onclick="closeModal('settings-modal')">Cancel</button>
         <button class="btn-pri" onclick="saveSettings()">Save Settings</button>
+      
+      <!-- About Pane -->
+      <div class="hpane" id="help-pane-about" style="display:none;">
+        <h3 style="margin-top:0; color:var(--accent);">✦ ReqNova Desktop v1.7.0</h3>
+        <p>ReqNova is a high-performance, open-source API client designed for speed, privacy, and productivity.</p>
+        
+        <div style="margin: 20px 0; padding: 15px; background: var(--bg3); border-radius: 8px; border-left: 4px solid var(--accent);">
+          <h4 style="margin: 0 0 10px 0;">Created by Chaitanya Dave</h4>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">This proprietary engine features zero-dependency offline AI, native Electron architecture, and advanced proxy bypassing.</p>
+        </div>
+
+        <h4>Key Features</h4>
+        <ul style="color: var(--text-muted); line-height: 1.6; padding-left: 20px;">
+          <li><strong>Offline AI Engine:</strong> Auto-generate tests, debug errors, and optimize requests without API keys.</li>
+          <li><strong>No CORS Restrictions:</strong> Native desktop networking bypasses browser limitations.</li>
+          <li><strong>Advanced Auth:</strong> Built-in support for Bearer, OAuth 2.0, API Keys, and automatic Digest Auth.</li>
+          <li><strong>Environment Variables:</strong> Secure, local-only variable resolution.</li>
+        </ul>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 30px;">&copy; 2024-2026 Chaitanya Dave. All Rights Reserved.</p>
+      </div>
       </div>
     </div>
   </div>
@@ -431,7 +688,7 @@
 <!-- COLLECTION RUNNER MODAL -->
 <div class="modal-bg" id="runner-modal" style="display:none" onclick="if(event.target===this)closeModal('runner-modal')">
   <div class="modal" style="width:700px;max-height:88vh">
-    <div class="modal-hdr"><span>â–¶ Collection Runner</span><button class="modal-x" onclick="closeModal('runner-modal')">âœ•</button></div>
+    <div class="modal-hdr"><span>▶ Collection Runner</span><button class="modal-x" onclick="closeModal('runner-modal')">✕</button></div>
     <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px;overflow-y:auto">
       <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
         <div class="fg" style="flex:1;min-width:160px">
@@ -451,15 +708,6 @@
           <label class="toggle-switch" style="margin-top:8px"><input type="checkbox" id="runner-stop-err"><span class="toggle-slider"></span></label>
         </div>
       </div>
-      <div style="display:flex; justify-content: space-between; align-items: center; padding: 4px 0">
-        <div style="display:flex; gap: 8px;">
-          <button class="btn-ghost" onclick="runnerToggleAll(true)" style="font-size:11px">Select All</button>
-          <button class="btn-ghost" onclick="runnerToggleAll(false)" style="font-size:11px">Deselect All</button>
-        </div>
-        <div class="col-search-wrap" style="width: 220px">
-          <input class="col-search" id="runner-search" placeholder="Filter requests..." oninput="filterRunnerRequests(this.value)">
-        </div>
-      </div>
       <div id="runner-req-list" style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;background:var(--bg0)"></div>
       <div id="runner-results" style="display:none">
         <div class="runner-results-hdr">
@@ -470,143 +718,74 @@
       </div>
       <div class="modal-footer">
         <button class="btn-sec" onclick="closeModal('runner-modal')">Close</button>
-        <button class="btn-pri" id="runner-run-btn" onclick="runCollection()">â–¶ Run</button>
+        <button class="btn-pri" id="runner-run-btn" onclick="runCollection()">▶ Run</button>
+      
+      <!-- About Pane -->
+      <div class="hpane" id="help-pane-about" style="display:none;">
+        <h3 style="margin-top:0; color:var(--accent);">✦ ReqNova Desktop v1.7.0</h3>
+        <p>ReqNova is a high-performance, open-source API client designed for speed, privacy, and productivity.</p>
+        
+        <div style="margin: 20px 0; padding: 15px; background: var(--bg3); border-radius: 8px; border-left: 4px solid var(--accent);">
+          <h4 style="margin: 0 0 10px 0;">Created by Chaitanya Dave</h4>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">This proprietary engine features zero-dependency offline AI, native Electron architecture, and advanced proxy bypassing.</p>
+        </div>
+
+        <h4>Key Features</h4>
+        <ul style="color: var(--text-muted); line-height: 1.6; padding-left: 20px;">
+          <li><strong>Offline AI Engine:</strong> Auto-generate tests, debug errors, and optimize requests without API keys.</li>
+          <li><strong>No CORS Restrictions:</strong> Native desktop networking bypasses browser limitations.</li>
+          <li><strong>Advanced Auth:</strong> Built-in support for Bearer, OAuth 2.0, API Keys, and automatic Digest Auth.</li>
+          <li><strong>Environment Variables:</strong> Secure, local-only variable resolution.</li>
+        </ul>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 30px;">&copy; 2024-2026 Chaitanya Dave. All Rights Reserved.</p>
+      </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- HELP & KEYBOARD SHORTCUTS MODAL -->
+<!-- KEYBOARD SHORTCUTS MODAL -->
 <div class="modal-bg" id="shortcuts-modal" style="display:none" onclick="if(event.target===this)closeModal('shortcuts-modal')">
-  <div class="modal" style="width:640px; display:flex; flex-direction:column; max-height:84vh">
-    <div class="modal-hdr" style="flex-shrink:0"><span>â“ Help & Keyboard Shortcuts</span><button class="modal-x" onclick="closeModal('shortcuts-modal')">âœ•</button></div>
-    
-    <!-- Tab headers -->
-    <div class="help-tabs">
-      <button class="help-tab active" id="help-tab-guide" onclick="switchHelpTab('guide')">ðŸ“– Guide & Setup Steps</button>
-      <button class="help-tab" id="help-tab-shortcuts" onclick="switchHelpTab('shortcuts')">Shortcuts</button>
-      <button class="help-tab" id="help-tab-about" onclick="switchHelpTab('about')">&#x2726; About</button>
-    </div>
-
-    <div class="modal-body" style="padding:0; overflow-y:auto; flex:1; min-height:0">
+  <div class="modal" style="width:520px">
+    <div class="modal-hdr"><span>⌨ Keyboard Shortcuts</span><button class="modal-x" onclick="closeModal('shortcuts-modal')">✕</button></div>
+    <div class="modal-body" style="padding:20px;overflow-y:auto;max-height:70vh">
+      <div class="shortcuts-grid">
+        <div class="shortcut-section">Request</div>
+        <div class="sc-row"><kbd>Ctrl+Enter</kbd><span>Send Request</span></div>
+        <div class="sc-row"><kbd>Ctrl+S</kbd><span>Save Request</span></div>
+        <div class="sc-row"><kbd>Ctrl+T</kbd><span>New Tab</span></div>
+        <div class="sc-row"><kbd>Ctrl+W</kbd><span>Close Tab</span></div>
+        <div class="sc-row"><kbd>Ctrl+D</kbd><span>Duplicate Tab</span></div>
+        <div class="sc-row"><kbd>Escape</kbd><span>Cancel Request</span></div>
+        <div class="shortcut-section">Navigation</div>
+        <div class="sc-row"><kbd>Ctrl+K</kbd><span>Focus Search</span></div>
+        <div class="sc-row"><kbd>Ctrl+\</kbd><span>Toggle Sidebar</span></div>
+        <div class="sc-row"><kbd>?</kbd><span>Show Shortcuts</span></div>
+        <div class="sc-row"><kbd>F12</kbd><span>Toggle DevTools</span></div>
+        <div class="shortcut-section">Response</div>
+        <div class="sc-row"><kbd>Ctrl+Shift+C</kbd><span>Copy Response</span></div>
+        <div class="sc-row"><kbd>Ctrl+Shift+S</kbd><span>Save Response to File</span></div>
       
-      <!-- Guide Content Pane -->
-      <div id="help-pane-guide" class="help-tab-content">
-        <div class="help-guide-step">
-          <div class="help-guide-title">ðŸ”Œ 1. WebSocket Setup & Connection</div>
-          <div class="help-guide-desc">
-            To create a WebSocket request, change the request method dropdown to <code>WS</code>.
-            Enter a WebSocket URL (e.g., <code>wss://echo.websocket.org</code>) in the URL input bar.
-            Click <strong>Connect</strong> to establish a connection. You will see a status indicator showing the connection progress and status in the bottom response panel.
-          </div>
-        </div>
+      <!-- About Pane -->
+      <div class="hpane" id="help-pane-about" style="display:none;">
+        <h3 style="margin-top:0; color:var(--accent);">✦ ReqNova Desktop v1.7.0</h3>
+        <p>ReqNova is a high-performance, open-source API client designed for speed, privacy, and productivity.</p>
         
-        <div class="help-guide-step">
-          <div class="help-guide-title">ðŸ“ 2. Sending Text and JSON Payloads</div>
-          <div class="help-guide-desc">
-            Once connected, type your message payload in the expanded message pane. 
-            Use the format selector to choose <strong>Text</strong> or <strong>JSON</strong>. 
-            If JSON is selected, ReqNova validates your input. Click <strong>Send Message</strong> or press <kbd>Ctrl+Enter</kbd> to transmit it.
-          </div>
+        <div style="margin: 20px 0; padding: 15px; background: var(--bg3); border-radius: 8px; border-left: 4px solid var(--accent);">
+          <h4 style="margin: 0 0 10px 0;">Created by Chaitanya Dave</h4>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13px;">This proprietary engine features zero-dependency offline AI, native Electron architecture, and advanced proxy bypassing.</p>
         </div>
 
-        <div class="help-guide-step">
-          <div class="help-guide-title">ðŸ” 3. Searching within Responses & Events</div>
-          <div class="help-guide-desc">
-            To search for specific data in your HTTP responses or WebSocket message history, click the <strong>ðŸ” Search</strong> button in the response panel header or press <kbd>Ctrl+F</kbd>.
-            You can type your query in the search bar to highlight all occurrences and cycle through results using the â–² and â–¼ navigation keys.
-          </div>
-        </div>
-
-        <div class="help-guide-step">
-          <div class="help-guide-title">âš¡ 4. Concurrent Triggering of WebSocket Events</div>
-          <div class="help-guide-desc">
-            If you need to verify if changing configurations triggers WebSocket events:
-            <ol>
-              <li>Open a WebSocket tab and click <strong>Connect</strong>.</li>
-              <li>Open an HTTP request tab in a separate tab to perform actions like calling configuration or triggering APIs.</li>
-              <li>As events occur in the background, a green status dot and a blue/purple unread count badge will appear on the WebSocket tab in the tab strip, letting you monitor incoming WebSocket events dynamically without having to switch tabs.</li>
-            </ol>
-          </div>
-        </div>
-
-        <div class="help-guide-step">
-          <div class="help-guide-title">&#x2726; 5. AI Assistant &mdash; No API Key Required</div>
-          <div class="help-guide-desc">
-            Click the <strong>&#x2726; AI</strong> button in the top navigation bar to open the AI Assistant panel.
-            It works entirely offline with zero configuration &mdash; no API key, no sign-up, no external calls.<br><br>
-            <strong>Quick Actions:</strong>
-            <ul style="margin:6px 0 0 16px;">
-              <li><strong>&#x1F50D; Explain Response</strong> &mdash; plain-English breakdown of any response</li>
-              <li><strong>&#x1F9EA; Generate Tests</strong> &mdash; auto-writes pm.test() assertions</li>
-              <li><strong>&#x1F41B; Debug Error</strong> &mdash; diagnoses 4xx/5xx with actionable fixes</li>
-              <li><strong>&#x1F3D7;&#xFE0F; Build Request</strong> &mdash; describe an API in plain English</li>
-              <li><strong>&#x1F4DD; Generate Docs</strong> &mdash; Markdown documentation from your request</li>
-              <li><strong>&#x26A1; Optimize</strong> &mdash; header &amp; performance suggestions</li>
-            </ul>
-          </div>
-        </div>
+        <h4>Key Features</h4>
+        <ul style="color: var(--text-muted); line-height: 1.6; padding-left: 20px;">
+          <li><strong>Offline AI Engine:</strong> Auto-generate tests, debug errors, and optimize requests without API keys.</li>
+          <li><strong>No CORS Restrictions:</strong> Native desktop networking bypasses browser limitations.</li>
+          <li><strong>Advanced Auth:</strong> Built-in support for Bearer, OAuth 2.0, API Keys, and automatic Digest Auth.</li>
+          <li><strong>Environment Variables:</strong> Secure, local-only variable resolution.</li>
+        </ul>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 30px;">&copy; 2024-2026 Chaitanya Dave. All Rights Reserved.</p>
       </div>
-
-      <!-- Shortcuts Content Pane -->
-      <div id="help-pane-shortcuts" class="help-tab-content" style="display:none">
-        <div class="shortcuts-grid">
-          <div class="shortcut-section">Request</div>
-          <div class="sc-row"><kbd>Ctrl+Enter</kbd><span>Send Request / Message</span></div>
-          <div class="sc-row"><kbd>Ctrl+S</kbd><span>Save Request</span></div>
-          <div class="sc-row"><kbd>Ctrl+T</kbd><span>New Tab</span></div>
-          <div class="sc-row"><kbd>Ctrl+W</kbd><span>Close Tab</span></div>
-          <div class="sc-row"><kbd>Ctrl+D</kbd><span>Duplicate Tab</span></div>
-          <div class="sc-row"><kbd>Escape</kbd><span>Cancel Request / Clear Search</span></div>
-          <div class="shortcut-section">Navigation</div>
-          <div class="sc-row"><kbd>Ctrl+K</kbd><span>Focus Search</span></div>
-          <div class="sc-row"><kbd>Ctrl+\</kbd><span>Toggle Sidebar</span></div>
-          <div class="sc-row"><kbd>?</kbd><span>Show Help & Guide</span></div>
-          <div class="sc-row"><kbd>F12</kbd><span>Toggle DevTools</span></div>
-          <div class="shortcut-section">Response</div>
-          <div class="sc-row"><kbd>Ctrl+F</kbd><span>Toggle Response Search</span></div>
-          <div class="sc-row"><kbd>Ctrl+Shift+C</kbd><span>Copy Response</span></div>
-          <div class="sc-row"><kbd>Ctrl+Shift+S</kbd><span>Save Response to File</span></div>
-          <div class="shortcut-section">AI Assistant</div>
-          <div class="sc-row"><kbd>Ctrl+Shift+A</kbd><span>Toggle AI Panel</span></div>
-        </div>
       </div>
-
-
-      <!-- About & Credits Pane -->
-      <div id="help-pane-about" class="help-tab-content" style="display:none;padding:24px">
-        <div style="text-align:center;padding:16px 0 20px">
-          <div style="font-size:48px;margin-bottom:8px;filter:drop-shadow(0 0 20px rgba(99,102,241,.7))">&#x1F30A;</div>
-          <div style="font-size:24px;font-weight:800;background:linear-gradient(90deg,#818cf8,#c4b5fd,#67e8f9);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-0.5px">ReqNova</div>
-          <div style="font-size:11px;color:var(--text3);margin-top:3px">Version 1.7.0 &mdash; Desktop Edition</div>
-          <div style="margin-top:14px;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,rgba(99,102,241,.15),rgba(139,92,246,.1));border:1px solid rgba(99,102,241,.3);border-radius:10px;padding:10px 20px">
-            <span style="font-size:18px">&#x1F468;&#x200D;&#x1F4BB;</span>
-            <div style="text-align:left">
-              <div style="font-size:13px;font-weight:700;color:var(--text)">Chaitanya Dave</div>
-              <div style="font-size:11px;color:var(--text3)">Creator &amp; Developer</div>
-            </div>
-          </div>
-        </div>
-        <div style="background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2);border-radius:8px;padding:12px 16px;margin-bottom:18px;font-size:11.5px;color:var(--text2);line-height:1.7">
-          <strong style="color:var(--text)">&copy; 2024&ndash;2026 Chaitanya Dave. All Rights Reserved.</strong><br>
-          ReqNova is the proprietary creation of Chaitanya Dave. The name, branding, and original design remain the intellectual property of the creator.
-        </div>
-        <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">&#x2726; What&apos;s New in v1.7.0</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px">
-          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 11px;display:flex;gap:8px;align-items:flex-start"><span style="font-size:15px">&#x2726;</span><div><div style="font-size:11.5px;font-weight:600;color:var(--text)">AI Assistant</div><div style="font-size:10px;color:var(--text3)">No API key needed. Response explainer, test generator, error debugger &amp; chat</div></div></div>
-          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 11px;display:flex;gap:8px;align-items:flex-start"><span style="font-size:15px">&#x1F510;</span><div><div style="font-size:11.5px;font-weight:600;color:var(--text)">Digest Auth</div><div style="font-size:10px;color:var(--text3)">Full MD5/SHA-256/SHA-512 challenge-response with qop, nc, cnonce</div></div></div>
-          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 11px;display:flex;gap:8px;align-items:flex-start"><span style="font-size:15px">&#x1F9EA;</span><div><div style="font-size:11.5px;font-weight:600;color:var(--text)">Test Generator</div><div style="font-size:10px;color:var(--text3)">Auto-writes pm.test() assertions from live response structure</div></div></div>
-          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 11px;display:flex;gap:8px;align-items:flex-start"><span style="font-size:15px">&#x1F3D7;&#xFE0F;</span><div><div style="font-size:11.5px;font-weight:600;color:var(--text)">Request Builder</div><div style="font-size:10px;color:var(--text3)">Build requests from plain English descriptions</div></div></div>
-          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 11px;display:flex;gap:8px;align-items:flex-start"><span style="font-size:15px">&#x1F4DD;</span><div><div style="font-size:11.5px;font-weight:600;color:var(--text)">Docs Generator</div><div style="font-size:10px;color:var(--text3)">Generate Markdown API documentation from your requests</div></div></div>
-          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 11px;display:flex;gap:8px;align-items:flex-start"><span style="font-size:15px">&#x26A1;</span><div><div style="font-size:11.5px;font-weight:600;color:var(--text)">Optimizer</div><div style="font-size:10px;color:var(--text3)">AI-powered header, performance &amp; security suggestions</div></div></div>
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
-          <a href="https://github.com/davechaitanya7/ReqNova" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:var(--bg4);border:1px solid var(--border);border-radius:6px;padding:7px 14px;color:var(--text2);text-decoration:none;font-size:11px">&#x1F4E6; GitHub</a>
-          <a href="https://github.com/davechaitanya7/ReqNova/issues" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:var(--bg4);border:1px solid var(--border);border-radius:6px;padding:7px 14px;color:var(--text2);text-decoration:none;font-size:11px">&#x1F41B; Report Bug</a>
-        </div>
-        <div style="font-size:10.5px;color:var(--text3);line-height:1.6">Built with &#x2764;&#xFE0F; using Electron &amp; vanilla JavaScript.<br>&#x2726; AI runs 100% locally &mdash; no data sent to external servers.</div>
-      </div>
-
     </div>
   </div>
 </div>
@@ -614,65 +793,114 @@
 <!-- CONTEXT MENU -->
 <div class="ctx-menu hidden" id="ctx-menu"></div>
 
-<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• AI ASSISTANT PANEL â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
-<!-- Zero API key required â€” 100% built-in intelligence -->
+<!-- ═══════════════════ AI ASSISTANT PANEL ═══════════════════ -->
+<!-- Zero API key required — powered by built-in intelligence -->
 <div class="ai-panel" id="ai-panel">
+
+  <!-- Header -->
   <div class="ai-panel-hdr">
-    <div class="ai-panel-hdr-icon">âœ¦</div>
+    <div class="ai-panel-hdr-icon">✦</div>
     <div class="ai-panel-hdr-info">
       <div class="ai-panel-hdr-title">ReqNova AI Assistant</div>
-      <div class="ai-panel-hdr-sub">Built-in intelligence Â· No API key required Â· by Chaitanya Dave</div>
+      <div class="ai-panel-hdr-sub">Built-in intelligence · No API key required</div>
     </div>
-    <button class="ai-panel-close" onclick="toggleAiPanel()" title="Close AI Panel">âœ•</button>
+    <button class="ai-panel-close" onclick="toggleAiPanel()" title="Close AI Panel">✕</button>
   </div>
+
+  <!-- Quick Action Buttons -->
   <div class="ai-quick-actions">
     <button class="ai-qa-btn" onclick="aiAction('explain')">
-      <span class="ai-qa-icon">ðŸ”</span>
+      <span class="ai-qa-icon">🔍</span>
       <span class="ai-qa-label">Explain Response</span>
       <span class="ai-qa-desc">Plain-English analysis of the current response</span>
     </button>
     <button class="ai-qa-btn" onclick="aiAction('tests')">
-      <span class="ai-qa-icon">ðŸ§ª</span>
+      <span class="ai-qa-icon">🧪</span>
       <span class="ai-qa-label">Generate Tests</span>
       <span class="ai-qa-desc">Auto-write pm.test() assertions</span>
     </button>
     <button class="ai-qa-btn" onclick="aiAction('debug')">
-      <span class="ai-qa-icon">ðŸ›</span>
+      <span class="ai-qa-icon">🐛</span>
       <span class="ai-qa-label">Debug Error</span>
       <span class="ai-qa-desc">Diagnose 4xx/5xx errors instantly</span>
     </button>
     <button class="ai-qa-btn" onclick="aiAction('build')">
-      <span class="ai-qa-icon">ðŸ—ï¸</span>
+      <span class="ai-qa-icon">🏗️</span>
       <span class="ai-qa-label">Build Request</span>
       <span class="ai-qa-desc">Describe an API in plain English</span>
     </button>
     <button class="ai-qa-btn" onclick="aiAction('docs')">
-      <span class="ai-qa-icon">ðŸ“</span>
+      <span class="ai-qa-icon">📝</span>
       <span class="ai-qa-label">Generate Docs</span>
       <span class="ai-qa-desc">Document the current request</span>
     </button>
     <button class="ai-qa-btn" onclick="aiAction('optimize')">
-      <span class="ai-qa-icon">âš¡</span>
+      <span class="ai-qa-icon">⚡</span>
       <span class="ai-qa-label">Optimize Request</span>
-      <span class="ai-qa-desc">Suggest header &amp; performance improvements</span>
+      <span class="ai-qa-desc">Suggest header & performance improvements</span>
     </button>
   </div>
+
+  <!-- Chat Area -->
   <div class="ai-chat-area" id="ai-chat-area">
     <div class="ai-welcome" id="ai-welcome">
-      <div class="ai-welcome-icon">âœ¦</div>
+      <div class="ai-welcome-icon">✦</div>
       <h3>ReqNova AI is ready</h3>
       <p>Use the quick actions above, or ask me anything about APIs, authentication, debugging, or your current request.</p>
     </div>
   </div>
+
+  <!-- Input Area -->
   <div class="ai-input-area">
-    <textarea class="ai-input" id="ai-input" placeholder="Ask anything about APIsâ€¦ e.g. 'How do I add Bearer token auth?'" rows="1"
-      onkeydown="if((event.ctrlKey||event.metaKey)&amp;&amp;event.key==='Enter'){event.preventDefault();aiSendChat()}"
+    <textarea class="ai-input" id="ai-input" placeholder="Ask anything about APIs… e.g. 'How do I add Bearer token auth?' or 'Explain 429 rate limiting'" rows="1"
+      onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();aiSendChat()}"
       oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px'"></textarea>
-    <button class="ai-send-btn" id="ai-send-btn" onclick="aiSendChat()" title="Send (Ctrl+Enter)">âž¤</button>
+    <button class="ai-send-btn" id="ai-send-btn" onclick="aiSendChat()" title="Send (Ctrl+Enter)">➤</button>
   </div>
 </div>
 
+<!-- AI Floating Action Button -->
+<button class="ai-fab" id="ai-fab" onclick="toggleAiPanel()" title="Open AI Assistant (no API key needed)" style="display:none">✦</button>
+
 <div id="toasts"></div>
-<script src="app.js"></script>
+<script src="web-api.js"></script><script src="app.js"></script>
+
+  <!-- AI ASSISTANT PANEL -->
+  <div class="ai-panel" id="ai-panel">
+    <div class="ai-panel-hdr">
+      <div class="ai-panel-hdr-icon">✦</div>
+      <div class="ai-panel-hdr-info">
+        <div class="ai-panel-hdr-title">ReqNova AI</div>
+        <div class="ai-panel-hdr-sub">By Chaitanya Dave • Offline</div>
+      </div>
+      <button class="ai-panel-close" onclick="toggleAiPanel()">✕</button>
+    </div>
+    
+    <div class="ai-actions-grid">
+      <button class="ai-action-btn" onclick="aiAction('explain')"><span>🔍</span> Explain Response</button>
+      <button class="ai-action-btn" onclick="aiAction('tests')"><span>🧪</span> Generate Tests</button>
+      <button class="ai-action-btn" onclick="aiAction('debug')"><span>🐛</span> Debug Error</button>
+      <button class="ai-action-btn" onclick="aiAction('build')"><span>🏗️</span> Build Request</button>
+      <button class="ai-action-btn" onclick="aiAction('docs')"><span>📝</span> Write Docs</button>
+      <button class="ai-action-btn" onclick="aiAction('optimize')"><span>⚡</span> Optimize</button>
+    </div>
+
+    <div class="ai-chat-area" id="ai-chat-area">
+      <div class="ai-msg ai" id="ai-welcome">
+        <div class="ai-msg-bubble">
+          👋 Hello! I'm **ReqNova AI**. I run completely offline with no API keys needed.<br><br>
+          Select an action above, or ask me a question about APIs, HTTP statuses, or auth flows!
+        </div>
+        <div class="ai-msg-time">✦ AI</div>
+      </div>
+    </div>
+
+    <div class="ai-input-area">
+      <textarea id="ai-input" class="ai-input" placeholder="Ask a question or describe a request..." rows="1" oninput="this.style.height='auto';this.style.height=(this.scrollHeight)+'px'" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();aiSendChat()}"></textarea>
+      <button class="ai-send-btn" onclick="aiSendChat()">➤</button>
+    </div>
+  </div>
+
 </body>
 </html>
+
