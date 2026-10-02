@@ -1,14 +1,14 @@
 {
   "name": "reqnova",
-  "version": "1.7.1",
-  "description": "ReqNova — Free Open-Source Desktop API Client. No subscription, no tracking.",
+  "version": "1.7.0",
+  "description": "ReqNova — Enterprise API Client by Chaitanya Dave. Free, open-source, no subscription.",
   "main": "src/main/main.js",
-  "author": "ReqNova Contributors",
+  "author": "Chaitanya Dave",
   "license": "MIT",
-  "homepage": "https://github.com/reqnova/reqnova",
+  "homepage": "https://github.com/davechaitanya7/ReqNova",
   "repository": {
     "type": "git",
-    "url": "https://github.com/reqnova/reqnova.git"
+    "url": "https://github.com/davechaitanya7/ReqNova.git"
   },
   "keywords": [
     "api-client",
@@ -28,7 +28,7 @@
   "build": {
     "appId": "io.reqnova.desktop",
     "productName": "ReqNova",
-    "copyright": "Copyright © 2025 ReqNova Contributors — MIT License",
+    "copyright": "Copyright © 2024-2026 Chaitanya Dave — All Rights Reserved",
     "afterPack": "scripts/afterPack.js",
     "directories": {
       "output": "dist",

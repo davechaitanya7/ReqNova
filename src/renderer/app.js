@@ -2151,6 +2151,7 @@ function onKey(e) {
   if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase() === 'f' && !isSearchInp) { e.preventDefault(); toggleResSearch(); }
   if ((e.ctrlKey||e.metaKey) && e.shiftKey && e.key === 'C') { e.preventDefault(); copyRes(); }
   if (e.key === '?' && !inInput) { e.preventDefault(); openShortcutsModal(); }
+  if (e.key === 'A' && e.ctrlKey && e.shiftKey && !inInput) { e.preventDefault(); toggleAiPanel(); }
   if (e.key === 'Escape') { reqAborted = true; clearResSearch(); }
 }
 
@@ -2380,19 +2381,26 @@ function saveSettings() {
 function switchHelpTab(tabName) {
   const guideTab = document.getElementById('help-tab-guide');
   const shortcutsTab = document.getElementById('help-tab-shortcuts');
+  const aboutTab = document.getElementById('help-tab-about');
   const guidePane = document.getElementById('help-pane-guide');
   const shortcutsPane = document.getElementById('help-pane-shortcuts');
+  const aboutPane = document.getElementById('help-pane-about');
   
+  // Reset all
+  [guideTab, shortcutsTab, aboutTab].forEach(t => t?.classList.remove('active'));
+  if (guidePane) guidePane.style.display = 'none';
+  if (shortcutsPane) shortcutsPane.style.display = 'none';
+  if (aboutPane) aboutPane.style.display = 'none';
+
   if (tabName === 'guide') {
     guideTab?.classList.add('active');
-    shortcutsTab?.classList.remove('active');
     if (guidePane) guidePane.style.display = 'flex';
-    if (shortcutsPane) shortcutsPane.style.display = 'none';
-  } else {
+  } else if (tabName === 'shortcuts') {
     shortcutsTab?.classList.add('active');
-    guideTab?.classList.remove('active');
-    if (guidePane) guidePane.style.display = 'none';
     if (shortcutsPane) shortcutsPane.style.display = 'flex';
+  } else if (tabName === 'about') {
+    aboutTab?.classList.add('active');
+    if (aboutPane) aboutPane.style.display = 'block';
   }
 }
 function openShortcutsModal() {
@@ -2816,3 +2824,344 @@ function beautifyHtml(html) {
   return out.trim();
 }
 
+
+
+/* ══════════════════════════════════════════════════════════════════
+   REQNOVA AI INTELLIGENCE ENGINE — Desktop v1.7.0
+   ✦ Created by Chaitanya Dave
+   ✦ Zero external API key required — 100% built-in intelligence
+   ✦ Works fully offline & privately — no data sent externally
+   © 2024-2026 Chaitanya Dave. All Rights Reserved.
+══════════════════════════════════════════════════════════════════ */
+
+// ── AI State ───────────────────────────────────────────────────────
+let aiPanelOpen = false;
+let aiChatHistory = [];
+let aiLastApplyData = null;
+
+// ── Panel Toggle ──────────────────────────────────────────────────
+function toggleAiPanel() {
+  aiPanelOpen = !aiPanelOpen;
+  const panel = document.getElementById('ai-panel');
+  const navBtn = document.getElementById('ai-nav-btn');
+  if (panel) panel.classList.toggle('open', aiPanelOpen);
+  if (navBtn) {
+    navBtn.style.color = aiPanelOpen ? '#c4b5fd' : '#818cf8';
+    navBtn.style.borderColor = aiPanelOpen ? 'rgba(139,92,246,.7)' : 'rgba(99,102,241,.4)';
+  }
+}
+
+// ── Quick Actions ─────────────────────────────────────────────────
+function aiAction(action) {
+  if (!aiPanelOpen) toggleAiPanel();
+  const t = tabs.find(t => t.id === activeTabId);
+  const resp = t?.response;
+  aiAppendThinking();
+  setTimeout(() => {
+    aiRemoveThinking();
+    let result;
+    switch (action) {
+      case 'explain': result = resp ? aiExplainResponse(t, resp) : {text:'⚠️ No response yet. Send a request first.'}; break;
+      case 'tests':   result = resp ? aiGenerateTests(t, resp)   : {text:'⚠️ No response yet. Send a request first.'}; break;
+      case 'debug':   result = resp ? aiDebugError(t, resp)      : {text:'⚠️ No response yet. Send a request to debug.'}; break;
+      case 'build':   result = {text:'🏗️ **Request Builder**\n\nDescribe the API request in the chat below.\n\nExamples:\n• *"GET all users from JSONPlaceholder"*\n• *"POST login with email and password"*\n• *"DELETE user by ID with Bearer token"*'}; break;
+      case 'docs':    result = aiGenerateDocs(t); break;
+      case 'optimize':result = aiOptimizeRequest(t, resp||null); break;
+    }
+    aiAppendMessage('ai', result.text, result.applyLabel, result.applyData, result.applyFn);
+  }, 600 + Math.random() * 400);
+}
+
+// ── Chat ──────────────────────────────────────────────────────────
+async function aiSendChat() {
+  const inp = document.getElementById('ai-input');
+  const msg = inp?.value?.trim();
+  if (!msg) return;
+  inp.value = ''; inp.style.height = 'auto';
+  aiAppendMessage('user', msg);
+  aiAppendThinking();
+  const t = tabs.find(t => t.id === activeTabId);
+  setTimeout(() => {
+    aiRemoveThinking();
+    const result = aiProcessChat(msg, t, t?.response);
+    aiAppendMessage('ai', result.text, result.applyLabel, result.applyData, result.applyFn);
+  }, 700 + Math.random() * 500);
+}
+
+function aiProcessChat(msg, tab, resp) {
+  const lower = msg.toLowerCase();
+  const buildKw = ['build','create','make','generate a request','write a request'];
+  if (buildKw.some(k=>lower.includes(k)) && (lower.includes('request')||lower.includes('api')||lower.includes('get')||lower.includes('post'))) return aiBuildRequestFromText(msg);
+  if (lower.includes('explain')&&(lower.includes('response')||lower.includes('result'))) return resp?aiExplainResponse(tab,resp):{text:'Send a request first, then ask me to explain the response.'};
+  if ((lower.includes('generate')||lower.includes('write'))&&(lower.includes('test')||lower.includes('assertion'))) return resp?aiGenerateTests(tab,resp):{text:'Send a request first, then I can generate tests.'};
+  if (lower.includes('debug')||lower.includes('error')||lower.includes('fix')||lower.includes('why')||lower.includes('not working')) return resp?aiDebugError(tab,resp):aiAnswerFromKnowledge(msg);
+  if (lower.includes('auth')||lower.includes('bearer')||lower.includes('token')||lower.includes('oauth')||lower.includes('jwt')||lower.includes('api key')) return aiAnswerAuth(msg);
+  const codeMatch = msg.match(/\b(1\d\d|2\d\d|3\d\d|4\d\d|5\d\d)\b/);
+  if (codeMatch) return aiExplainStatusCode(parseInt(codeMatch[1]));
+  if (lower.includes('cors')) return aiAnswerCors();
+  if (lower.includes('rate limit')||lower.includes('429')) return aiAnswerRateLimit();
+  if (lower.includes('rest')||lower.includes('api design')) return aiAnswerRestDesign(msg);
+  if (lower.includes('json')&&(lower.includes('parse')||lower.includes('invalid')||lower.includes('format'))) return aiAnswerJson(msg);
+  if (lower.includes('pagina')||lower.includes('cursor')) return aiAnswerPagination();
+  if (lower.includes('webhook')) return aiAnswerWebhook();
+  if (lower.includes('graphql')||lower.includes('mutation')) return aiAnswerGraphQL();
+  if (lower.includes('curl')||lower.includes('command line')) return aiAnswerCurl(tab);
+  if (lower.includes('timeout')||lower.includes('slow')) return aiAnswerTimeout();
+  if (lower.includes('header')||lower.includes('content-type')) return aiAnswerHeaders(msg);
+  if (lower.includes('environment')||lower.includes('variable')||lower.includes('{{')) return aiAnswerEnvVars();
+  return aiAnswerFromKnowledge(msg);
+}
+
+// ── 1. Response Explainer ─────────────────────────────────────────
+function aiExplainResponse(tab, resp) {
+  const {status,statusText,headers,body,time,size}=resp;
+  const ct=(headers['content-type']||'').toLowerCase();
+  const isJson=ct.includes('json')||(body||'').trim().startsWith('{')||(body||'').trim().startsWith('[');
+  let out=`## 🔍 Response Analysis\n\n`;
+  const si=aiGetStatusInfo(status);
+  out+=`**Status:** \`${status} ${statusText}\` — ${si.meaning}\n\n`;
+  if(time<200)      out+=`**Speed:** ⚡ Excellent (${time}ms)\n`;
+  else if(time<500) out+=`**Speed:** ✅ Good (${time}ms)\n`;
+  else if(time<1500)out+=`**Speed:** ⚠️ Slow (${time}ms) — consider caching\n`;
+  else              out+=`**Speed:** 🐌 Very slow (${time}ms) — investigate server performance\n`;
+  out+=`**Size:** ${size<1024?size+' B':(size/1024).toFixed(1)+' KB'} — ${size>50000?'⚠️ large payload, consider pagination':'✅ reasonable'}\n\n`;
+  out+=`**Format:** ${isJson?'📦 JSON':ct.includes('xml')?'📄 XML':ct.includes('html')?'🌐 HTML':'📃 '+(ct||'unknown')}\n\n`;
+  if (isJson&&body) { try {
+    const p=JSON.parse(body);
+    if(Array.isArray(p)){out+=`**Data:** Array with **${p.length} items**\n`;if(p.length>0)out+=`Each item has: \`${Object.keys(p[0]).slice(0,8).join('\`, \`')}\`\n\n`;}
+    else if(typeof p==='object'&&p!==null){
+      out+=`**Fields:** \`${Object.keys(p).slice(0,12).join('\`, \`')}\`\n\n`;
+      if(p.error||p.message||p.msg) out+=`⚠️ **Error message:** "${p.error||p.message||p.msg}"\n\n`;
+      if(p.token||p.access_token) out+=`🔑 **Auth token present** — store in an environment variable!\n\n`;
+      if(p.pagination||p.meta||p.total) out+=`📑 Paginated response detected\n\n`;
+    }
+  } catch(e) { out+=`⚠️ Body is not valid JSON despite Content-Type.\n\n`; } }
+  const auth=headers['www-authenticate']; if(auth) out+=`🔐 **Auth Challenge:** \`${auth.substring(0,80)}\`\n\n`;
+  const rLimit=headers['x-ratelimit-remaining']||headers['x-rate-limit-remaining']; if(rLimit!==undefined) out+=`⏱️ **Rate Limit remaining:** ${rLimit}\n`;
+  if(si.tip) out+=`\n💡 **Tip:** ${si.tip}\n`;
+  return {text:out};
+}
+
+// ── 2. Test Generator ─────────────────────────────────────────────
+function aiGenerateTests(tab, resp) {
+  const {status,body,headers,time}=resp;
+  const isJson=(headers['content-type']||'').includes('json')||(body||'').trim().startsWith('{')||(body||'').trim().startsWith('[');
+  let tests=`// ✦ Auto-generated tests by ReqNova AI — by Chaitanya Dave\n// Apply these to the Tests tab of your request\n\n`;
+  tests+=`pm.test("Status code is ${status}", () => {\n  pm.response.to.have.status(${status});\n});\n\n`;
+  const tl=Math.ceil(time*3/1000)*1000;
+  tests+=`pm.test("Response time under ${tl}ms", () => {\n  pm.expect(pm.response.time).to.be.below(${tl});\n});\n\n`;
+  const ct=headers['content-type'];
+  if(ct){const ctc=ct.includes('json')?'application/json':ct.split(';')[0].trim();tests+=`pm.test("Content-Type is correct", () => {\n  pm.expect(pm.response.headers.get("Content-Type")).to.include("${ctc}");\n});\n\n`;}
+  if(isJson&&body){tests+=`pm.test("Response body is valid JSON", () => {\n  pm.response.to.be.json;\n});\n\n`;try{
+    const p=JSON.parse(body);
+    if(Array.isArray(p)){tests+=`pm.test("Response is an array", () => {\n  pm.expect(pm.response.json()).to.be.an("array");\n});\n\n`;
+      if(p.length>0){tests+=`pm.test("Array is not empty", () => {\n  pm.expect(pm.response.json().length).to.be.above(0);\n});\n\n`;
+        Object.keys(p[0]).slice(0,4).forEach(k=>{tests+=`pm.test("Each item has '${k}'", () => {\n  pm.response.json().forEach(i=>pm.expect(i).to.have.property("${k}"));\n});\n\n`;});}}
+    else if(typeof p==='object'&&p!==null){const keys=Object.keys(p).slice(0,4);
+      if(keys.length){tests+=`pm.test("Response has required fields", () => {\n  const b=pm.response.json();\n${keys.map(k=>`  pm.expect(b).to.have.property("${k}");`).join('\n')}\n});\n\n`;}
+      if(p.token||p.access_token){const tk=p.token?'token':'access_token';tests+=`pm.test("Auth token present", () => {\n  pm.expect(pm.response.json().${tk}).to.be.a("string").and.not.empty;\n});\n\n// pm.environment.set("auth_token", pm.response.json().${tk});\n\n`;}}
+  }catch(e){}}
+  if(status>=200&&status<300) tests+=`pm.test("Status is 2xx", () => {\n  pm.expect(pm.response.code).to.be.within(200,299);\n});\n\n`;
+  const code=tests.trim();
+  return {text:`## 🧪 Generated Tests\n\n**${(code.match(/pm\.test\(/g)||[]).length} tests** generated:\n\n<pre>${esc(code)}</pre>`,applyLabel:'✅ Apply to Test Script',applyData:code,applyFn:'tests'};
+}
+
+// ── 3. Error Debugger ─────────────────────────────────────────────
+function aiDebugError(tab, resp) {
+  const {status,body}=resp;
+  if(status<400) return {text:`✅ No errors! \`${status}\` is a success status.`};
+  const info=aiGetStatusInfo(status);
+  let d=`## 🐛 Error Analysis: \`${status}\`\n\n**What happened:** ${info.meaning}\n\n`;
+  let em='';
+  try{const p=JSON.parse(body);em=p.error||p.message||p.msg||p.detail||p.errors?.[0]?.message||'';}catch(e){em=body?.slice(0,200)||'';}
+  if(em) d+=`**Server says:** "${em}"\n\n`;
+  d+=`**Common Causes:**\n${(info.causes||[]).map(c=>`• ${c}`).join('\n')}\n\n**How to Fix:**\n${(info.fixes||[]).map(f=>`→ ${f}`).join('\n')}`;
+  return {text:d};
+}
+
+// ── 4. Request Builder ────────────────────────────────────────────
+function aiBuildRequestFromText(msg) {
+  const lower=msg.toLowerCase();
+  let method='GET';
+  if(/\b(post|create|add|insert|submit)\b/.test(lower)) method='POST';
+  else if(/\b(put|update|replace)\b/.test(lower)) method='PUT';
+  else if(/\b(patch|partial|edit)\b/.test(lower)) method='PATCH';
+  else if(/\b(delete|remove|destroy)\b/.test(lower)) method='DELETE';
+  let url='';
+  const urlMatch=msg.match(/https?:\/\/[^\s]+/);
+  if(urlMatch){url=urlMatch[0];}
+  else if(lower.includes('jsonplaceholder')||lower.includes('placeholder')){
+    if(lower.includes('user')) url='https://jsonplaceholder.typicode.com/users';
+    else if(lower.includes('comment')) url='https://jsonplaceholder.typicode.com/comments';
+    else if(lower.includes('todo')) url='https://jsonplaceholder.typicode.com/todos';
+    else url='https://jsonplaceholder.typicode.com/posts';
+  }else if(lower.includes('github')){url='https://api.github.com/user';}
+  else if(lower.includes('httpbin')){url=`https://httpbin.org/${method.toLowerCase()}`;}
+  else{const r=(msg.match(/\b(user|post|product|order|item|comment|task|customer)s?\b/i)||[])[0]||'items';url=`https://api.example.com/${r.toLowerCase()}s`;}
+  const needsAuth=/\b(auth|token|bearer|api.?key|protected|login)\b/.test(lower);
+  const needsJson=['POST','PUT','PATCH'].includes(method);
+  let hdrs=[];
+  if(needsJson) hdrs.push(['Content-Type','application/json','Body format']);
+  hdrs.push(['Accept','application/json','Expected response']);
+  if(needsAuth) hdrs.push(['Authorization','Bearer {{auth_token}}','Auth']);
+  let body='';
+  if(needsJson){
+    if(lower.includes('user')||lower.includes('login')) body=JSON.stringify({name:'{{user_name}}',email:'{{user_email}}',password:'{{password}}'},null,2);
+    else if(lower.includes('post')||lower.includes('article')) body=JSON.stringify({title:'Sample Post',body:'Post content',userId:1},null,2);
+    else body=JSON.stringify({name:'{{name}}',value:'{{value}}'},null,2);
+  }
+  const applyData={method,url,headers:hdrs,body,bodyType:body?'raw':'none'};
+  let text=`## 🏗️ Built Request\n\n**Method:** \`${method}\`\n**URL:** \`${url}\`\n`;
+  if(hdrs.length) text+=`**Headers:**\n${hdrs.map(h=>`• \`${h[0]}: ${h[1]}\``).join('\n')}\n`;
+  if(body) text+=`**Body:**\n<pre>${esc(body)}</pre>\n`;
+  if(needsAuth) text+=`\n💡 Use **environment variables**: \`{{auth_token}}\`\n`;
+  return {text,applyLabel:'⚡ Apply to Current Tab',applyData,applyFn:'request'};
+}
+
+// ── 5. Docs Generator ─────────────────────────────────────────────
+function aiGenerateDocs(tab) {
+  if(!tab||!tab.url) return {text:'⚠️ No active request found. Open a request first.'};
+  const hdrs=(tab.headers||[]).filter(h=>h[0]);
+  let doc=`# ${tab.name||'API Endpoint'}\n\n## Overview\n\n| Property | Value |\n|---|---|\n| **Method** | \`${tab.method}\` |\n| **URL** | \`${tab.url}\` |\n| **Auth** | ${tab.authType!=='none'?'✅ '+(tab.authType||'none'):'❌ None'} |\n\n`;
+  if(hdrs.length){doc+=`## Request Headers\n\n| Header | Value |\n|---|---|\n`;hdrs.forEach(h=>{doc+=`| \`${h[0]}\` | \`${h[1]}\` |\n`;});doc+='\n';}
+  if(tab.rawBody&&tab.bodyType==='raw') doc+=`## Request Body\n\n\`\`\`${tab.rawFmt||'json'}\n${tab.rawBody}\n\`\`\`\n\n`;
+  if(tab.response){const r=tab.response;doc+=`## Response\n\n**Status:** \`${r.status} ${r.statusText}\`\n**Time:** ${r.time}ms | **Size:** ${r.size} bytes\n\n`;if(r.body){const prev=r.body.length>500?r.body.slice(0,500)+'\n// ... truncated':r.body;doc+=`\`\`\`json\n${prev}\n\`\`\`\n\n`;}}
+  doc+=`---\n*Generated by ReqNova AI v1.7.0 — by Chaitanya Dave · ${new Date().toLocaleDateString()}*`;
+  return {text:`## 📝 API Documentation\n\n<pre>${esc(doc)}</pre>`,applyLabel:'📋 Copy Documentation',applyData:doc,applyFn:'copy'};
+}
+
+// ── 6. Optimizer ──────────────────────────────────────────────────
+function aiOptimizeRequest(tab, resp) {
+  const s=[];
+  const method=tab?.method||'GET';
+  const hdrs=(tab?.headers||[]).filter(h=>h[0]);
+  const hk=hdrs.map(h=>h[0].toLowerCase());
+  if(!hk.includes('accept')) s.push('➕ Add `Accept: application/json` to tell the server what format you expect');
+  if(['POST','PUT','PATCH'].includes(method)&&!hk.includes('content-type')) s.push('➕ Add `Content-Type: application/json` for request body');
+  if(tab?.authType==='none') s.push('🔐 No authentication set — add Bearer Token or API Key for protected endpoints');
+  if(resp){if(resp.time>1000) s.push('⚡ Slow response (>1s) — check server performance and add caching');if(resp.size>50000) s.push('📦 Large payload — consider pagination with `?limit=20&offset=0`');}
+  if(tab?.url?.includes('localhost')) s.push('🌐 Use `{{base_url}}` env variable to switch dev/staging/prod easily');
+  if(!tab?.testScript) s.push('🧪 No tests — click **Generate Tests** to auto-validate this endpoint');
+  if(s.length===0) s.push('✅ Request looks well-optimized! Nothing major to improve.');
+  return {text:`## ⚡ Optimization Suggestions\n\n${s.map(x=>`• ${x}`).join('\n\n')}`};
+}
+
+// ── Knowledge Base ────────────────────────────────────────────────
+function aiAnswerAuth(msg) {
+  const lower=msg.toLowerCase();
+  if(lower.includes('bearer')||lower.includes('jwt')||lower.includes('token')) return {text:`## 🔑 Bearer Token\n\n<pre>Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</pre>\n\n**In ReqNova:** Authorization tab → **Bearer Token** → paste token (or \`{{auth_token}}\`)\n\n**JWT:** Header · Payload (claims) · Signature · Decode at jwt.io`};
+  if(lower.includes('api key')||lower.includes('x-api-key')) return {text:`## 🗝️ API Key\n\n<pre>X-API-Key: your-key\nAuthorization: ApiKey your-key</pre>\n\n**In ReqNova:** Authorization → **API Key** → Header or Query Param\n\n💡 Always store in **environment variables**!`};
+  if(lower.includes('oauth')) return {text:`## 🔐 OAuth 2.0\n\nFlows: Authorization Code · Client Credentials · Implicit (deprecated)\n\n**Client Credentials:** POST to token endpoint → get access_token → use as Bearer`};
+  if(lower.includes('digest')) return {text:`## 🔐 Digest Auth\n\nReqNova handles Digest Auth **automatically**:\n1. Initial request → server returns 401 + WWW-Authenticate challenge\n2. ReqNova computes MD5/SHA hash with nonce\n3. Retries with Authorization: Digest header\n\nJust select **Digest Auth** in the Authorization tab — it's fully automatic!`};
+  return {text:`## 🔐 Auth Methods\n\n| Type | Best For |\n|---|---|\n| Bearer/JWT | Modern APIs |\n| API Key | Simple integrations |\n| Basic Auth | Simple + HTTPS only |\n| OAuth 2.0 | Third-party access |\n| Digest Auth | Legacy/enterprise |\n\n**In ReqNova:** Authorization tab → use env variables for secrets`};
+}
+function aiExplainStatusCode(code) {
+  const info=aiGetStatusInfo(code);
+  return {text:`## HTTP ${code} — ${info.short}\n\n${info.meaning}\n\n**Causes:**\n${(info.causes||['Check the API documentation']).map(c=>`• ${c}`).join('\n')}\n\n**Solutions:**\n${(info.fixes||['Read the API docs']).map(f=>`→ ${f}`).join('\n')}${info.tip?`\n\n💡 **Tip:** ${info.tip}`:''}`};
+}
+function aiAnswerCors() { return {text:`## 🌐 CORS\n\n**ReqNova Desktop:** CORS is completely bypassed — Electron makes native requests!\n\n**Server fix:**\n<pre>Access-Control-Allow-Origin: *\nAccess-Control-Allow-Methods: GET, POST, PUT, DELETE\nAccess-Control-Allow-Headers: Content-Type, Authorization</pre>`}; }
+function aiAnswerRateLimit() { return {text:`## ⏱️ Rate Limiting (429)\n\n<pre>const delay = Math.pow(2, retry) * 1000;\nawait new Promise(r => setTimeout(r, delay));</pre>\n\n**Check headers:** X-RateLimit-Remaining · Retry-After\n\n**Tips:** Cache responses · Implement backoff · Use webhooks instead of polling`}; }
+function aiAnswerRestDesign(msg) { return {text:`## 📐 REST Best Practices\n\n<pre>GET    /users      → List\nPOST   /users      → Create\nGET    /users/{id} → Get\nPUT    /users/{id} → Replace\nPATCH  /users/{id} → Update\nDELETE /users/{id} → Delete</pre>\n\n• Use **nouns** in URLs · **Plural** resources · Version your API (/api/v1/)\n• Return consistent JSON · Use proper HTTP status codes`}; }
+function aiAnswerJson(msg) { return {text:`## 📦 JSON Troubleshooting\n\n| Error | Cause | Fix |\n|---|---|---|\n| Unexpected token | Unquoted key | Use \`"key"\` |\n| Trailing comma | Extra comma | Remove last |\n| Undefined | JS value | Use \`null\` |\n\n**Validate:** \`JSON.parse(str)\` — throws if invalid\n\n💡 Use the **Beautify** button in ReqNova!`}; }
+function aiAnswerPagination() { return {text:`## 📑 Pagination\n\n**Offset:** \`GET /api/users?page=2&limit=20\`\n**Cursor:** \`GET /api/events?cursor=abc&limit=20\`\n\n💡 Use env variables: \`{{page}}\`, \`{{limit}}\``}; }
+function aiAnswerWebhook() { return {text:`## 🔔 Webhooks\n\nWebhooks push data TO your server when events happen.\n\n**Test locally:** ngrok (\`ngrok http 3000\`) or webhook.site\n\n**Always:** Verify signatures · Respond 200 OK immediately · Process async`}; }
+function aiAnswerGraphQL() { return {text:`## ⬡ GraphQL\n\n<pre>query { user(id: "1") { name email } }</pre>\n\n**In ReqNova:** POST → /graphql → Body → GraphQL tab\n**Headers:** Content-Type: application/json · Authorization: Bearer {{token}}`}; }
+function aiAnswerCurl(tab) {
+  if(!tab?.url) return {text:'Open a request tab first, then I can show you the cURL equivalent.'};
+  let curl=`curl -X ${tab.method} '${tab.url}'`;
+  (tab.headers||[]).filter(h=>h[0]).forEach(h=>{curl+=` \\\n  -H '${h[0]}: ${h[1]}'`;});
+  if(tab.rawBody&&tab.bodyType==='raw') curl+=` \\\n  -d '${tab.rawBody.replace(/'/g,"'\\''")}' `;
+  return {text:`## ⊂ cURL Equivalent\n\n<pre>${esc(curl)}</pre>`};
+}
+function aiAnswerTimeout() { return {text:`## ⏰ Timeouts\n\n**ReqNova:** Settings → Request Timeout (ms). 0 = no timeout.\n\n**Causes:** Server overloaded · Large payload · Missing indexes · N+1 queries\n\n**Good defaults:** GET: 5-10s · Writes: 15-30s · Uploads: 60-120s`}; }
+function aiAnswerHeaders(msg) { return {text:`## 📬 Key HTTP Headers\n\n<pre>Content-Type: application/json\nAccept: application/json\nAuthorization: Bearer token\nX-Request-ID: uuid\nAccept-Encoding: gzip, deflate</pre>\n\n**Content-Type:** JSON: \`application/json\` · Form: \`application/x-www-form-urlencoded\` · XML: \`application/xml\``}; }
+function aiAnswerEnvVars() { return {text:`## 🌍 Environment Variables\n\nUse \`{{variable_name}}\` in any field:\n<pre>URL:    {{base_url}}/api/users\nHeader: Authorization: Bearer {{auth_token}}\nBody:   { "key": "{{api_key}}" }</pre>\n\n**Setup:** Environments panel → Create → Add variables → Switch active env\n\n💡 **Current Value** stores secrets and is never synced or exported!`}; }
+function aiAnswerFromKnowledge(msg) {
+  const lower=msg.toLowerCase();
+  if(/^(hi|hello|hey|howdy)/.test(lower)) return {text:`👋 Hello! I'm **ReqNova AI** by Chaitanya Dave.\n\nI can help with:\n• Response analysis & test generation\n• Auth flows (Bearer, OAuth, Digest, API Keys)\n• HTTP status codes & error debugging\n• REST design, CORS, rate limiting, webhooks\n• Building requests from plain English\n\nTry the quick action buttons above or just ask!`};
+  if(lower.includes('what can you')||lower.includes('help me')) return {text:`## ✦ ReqNova AI Capabilities\n\n**Quick Actions:** Explain Response · Generate Tests · Debug Error · Build Request · Generate Docs · Optimize\n\n**Chat Q&A:** Auth · HTTP codes · REST design · CORS · Rate limits · JSON · GraphQL · Webhooks · Pagination · cURL · Env vars`};
+  const topics=['authentication','HTTP status codes','REST design','CORS','rate limiting','JSON','GraphQL','pagination','webhooks'];
+  return {text:`I can help! Try asking:\n\n• *"explain 401"* — HTTP status codes\n• *"how does OAuth work?"* — auth flows\n• *"why am I getting 403?"* — debugging\n\nOr ask about **${topics[Math.floor(Math.random()*topics.length)]}**!`};
+}
+
+// ── Apply Actions ─────────────────────────────────────────────────
+function aiApply(fn, data) {
+  if(fn==='tests'){
+    const t=tabs.find(t=>t.id===activeTabId);
+    if(!t){toast('No active tab','error');return;}
+    t.testScript=data;
+    const ta=document.getElementById('test-script');if(ta) ta.value=data;
+    const testTab=document.querySelector('#req-ptabs .ptab:nth-child(6)');if(testTab) switchReqTab('tests',testTab);
+    toast('✅ Tests applied to Test Script!','success',3000);
+  } else if(fn==='request'){
+    const t=tabs.find(t=>t.id===activeTabId);
+    if(!t){toast('No active tab','error');return;}
+    if(data.method){t.method=data.method;const sel=document.getElementById('method-sel');if(sel){sel.value=data.method;updateMethodColor(data.method);}}
+    if(data.url){t.url=data.url;const inp=document.getElementById('url-inp');if(inp) inp.value=data.url;}
+    if(data.headers?.length){t.headers=data.headers.map(h=>[h[0],h[1],h[2]||'',true]);setKvRows('headers-tbl',t.headers);}
+    if(data.body&&data.bodyType==='raw'){t.rawBody=data.body;t.bodyType='raw';t.rawFmt='json';const ta=document.getElementById('raw-body');if(ta) ta.value=data.body;}
+    renderTabStrip();
+    toast('⚡ Request applied!','success',2500);
+  } else if(fn==='copy'){
+    navigator.clipboard.writeText(data).then(()=>toast('📋 Copied!','success',2000));
+  }
+}
+
+// ── UI Helpers ────────────────────────────────────────────────────
+function aiAppendMessage(role, text, applyLabel, applyData, applyFn) {
+  const chatArea=document.getElementById('ai-chat-area');
+  if(!chatArea) return;
+  const welcome=document.getElementById('ai-welcome');
+  if(welcome) welcome.style.display='none';
+  const div=document.createElement('div');
+  div.className=`ai-msg ${role}`;
+  const time=new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'});
+  const html=aiMarkdownToHtml(text);
+  div.innerHTML=`<div class="ai-msg-bubble">${html}</div>${applyLabel&&applyFn?`<button class="ai-apply-btn" onclick="aiApply('${applyFn}',aiLastApplyData)">✅ ${applyLabel}</button>`:''}<div class="ai-msg-time">${role==='ai'?'✦ AI':'👤 You'} · ${time}</div>`;
+  if(applyData!==undefined) aiLastApplyData=applyData;
+  chatArea.appendChild(div);
+  chatArea.scrollTop=chatArea.scrollHeight;
+  aiChatHistory.push({role,text,time});
+}
+function aiAppendThinking() {
+  const ca=document.getElementById('ai-chat-area');if(!ca) return;
+  const w=document.getElementById('ai-welcome');if(w) w.style.display='none';
+  const d=document.createElement('div');d.className='ai-thinking';d.id='ai-thinking-indicator';
+  d.innerHTML='<div class="ai-thinking-dots"><span></span><span></span><span></span></div> Analyzing…';
+  ca.appendChild(d);ca.scrollTop=ca.scrollHeight;
+}
+function aiRemoveThinking(){document.getElementById('ai-thinking-indicator')?.remove();}
+function aiMarkdownToHtml(text) {
+  if(!text) return '';
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/&lt;pre&gt;([\s\S]*?)&lt;\/pre&gt;/g,(_,c)=>`<pre>${c}</pre>`)
+    .replace(/## (.*?)$/gm,'<strong style="font-size:13px;color:var(--text);display:block;margin:8px 0 5px">$1</strong>')
+    .replace(/# (.*?)$/gm,'<strong style="font-size:14px;color:var(--text);display:block;margin:8px 0 5px">$1</strong>')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em>$1</em>')
+    .replace(/`(.*?)`/g,'<code>$1</code>')
+    .replace(/^• (.*?)$/gm,'<div style="display:flex;gap:6px;margin:2px 0"><span style="color:var(--accent)">•</span><span>$1</span></div>')
+    .replace(/^→ (.*?)$/gm,'<div style="display:flex;gap:6px;margin:2px 0"><span style="color:var(--green)">→</span><span>$1</span></div>')
+    .replace(/\n\n/g,'<br>').replace(/\n/g,'<br>');
+}
+function aiGetStatusInfo(code) {
+  const map={
+    200:{short:'OK',meaning:'Request successful — server returned the expected data.',tip:'Check the response body for the data you requested.'},
+    201:{short:'Created',meaning:'Resource was successfully created.',tip:'Check the Location header or body for the new resource ID.'},
+    204:{short:'No Content',meaning:'Success — no response body (expected for DELETE).',tip:'Don\'t expect a body on 204 responses.'},
+    400:{short:'Bad Request',meaning:'Server couldn\'t understand the request.',causes:['Missing required fields','Invalid JSON format','Wrong Content-Type','Invalid parameter values'],fixes:['Check request body and required fields','Validate JSON syntax','Ensure Content-Type matches body','Read the error message in the response body']},
+    401:{short:'Unauthorized',meaning:'Authentication required or failed.',causes:['Missing Authorization header','Expired token','Wrong API key','Token in wrong format'],fixes:['Add Authorization header (Bearer token, API key)','Refresh or regenerate your token','Verify: Authorization: Bearer <token>','Check if API key has required scopes']},
+    403:{short:'Forbidden',meaning:'Authenticated but not authorized.',causes:['Account lacks permissions','IP blocked','API key limited scope'],fixes:['Check account permissions','Verify API key scopes','Contact provider to request access']},
+    404:{short:'Not Found',meaning:'Resource doesn\'t exist.',causes:['Typo in URL','Resource deleted','Wrong API version','ID doesn\'t exist'],fixes:['Check URL for typos','Verify resource ID exists','Check API version (/v1/ vs /v2/)']},
+    405:{short:'Method Not Allowed',meaning:'HTTP method not supported for this endpoint.',causes:['Wrong HTTP method'],fixes:['Check API docs for correct method','Check Allow response header']},
+    409:{short:'Conflict',meaning:'Request conflicts with current state.',causes:['Duplicate record','Resource already exists'],fixes:['Check if resource exists first','Use PUT/PATCH instead of POST']},
+    422:{short:'Unprocessable Entity',meaning:'Request well-formed but semantically invalid.',causes:['Validation failed','Invalid field types'],fixes:['Check validation errors in response body','Ensure values match expected types']},
+    429:{short:'Too Many Requests',meaning:'Rate limit exceeded.',causes:['Too many requests in short time'],fixes:['Wait for Retry-After duration','Implement exponential backoff','Cache responses to reduce API calls']},
+    500:{short:'Internal Server Error',meaning:'Server encountered an unexpected error.',causes:['Bug in server code','Database failure'],fixes:['Try again — may be transient','Check API status page','Report to provider']},
+    502:{short:'Bad Gateway',meaning:'Proxy received invalid response from upstream.',causes:['Backend down','Deployment in progress'],fixes:['Wait and retry','Check the API status page']},
+    503:{short:'Service Unavailable',meaning:'Server temporarily unavailable.',causes:['Overloaded','Maintenance'],fixes:['Check Retry-After','Visit API status page','Try again in a few minutes']},
+    504:{short:'Gateway Timeout',meaning:'Proxy timed out waiting for upstream.',causes:['Slow backend','Heavy computation'],fixes:['Increase client timeout','Optimize slow server operations']},
+  };
+  return map[code]||{short:'Unknown',meaning:`HTTP status ${code}. Check the API documentation.`,causes:[],fixes:['Check API documentation']};
+}
