@@ -1,7 +1,7 @@
 {
   "name": "reqnova",
-  "version": "1.7.1",
-  "description": "ReqNova \u2014 Enterprise API Client by Chaitanya Dave. Free, open-source, no subscription.",
+  "version": "1.7.2",
+  "description": "ReqNova - Enterprise API Client by Chaitanya Dave. Free, open-source, no subscription.",
   "main": "src/main/main.js",
   "author": "Chaitanya Dave",
   "license": "MIT",
@@ -28,8 +28,7 @@
   "build": {
     "appId": "io.reqnova.desktop",
     "productName": "ReqNova",
-    "copyright": "Copyright \u00a9 2024-2026 Chaitanya Dave \u2014 All Rights Reserved",
-    "afterPack": "scripts/afterPack.js",
+    "copyright": "Copyright (c) 2024-2026 Chaitanya Dave - All Rights Reserved",
     "directories": {
       "output": "dist",
       "buildResources": "src/assets"
@@ -56,7 +55,6 @@
       ],
       "icon": "src/assets/icon.ico",
       "requestedExecutionLevel": "asInvoker",
-      "signAndEditExecutable": false,
       "sign": null
     },
     "mac": {
